@@ -164,8 +164,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "manifest",
         nargs="?",
-        default="releases/v0.13.0/manifest.json",
-        help="path to the manifest (default: releases/v0.13.0/manifest.json)",
+        default="releases/v0.13.1/manifest.json",
+        help="path to the manifest (default: releases/v0.13.1/manifest.json)",
     )
     parser.add_argument(
         "--ref",
