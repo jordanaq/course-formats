@@ -3257,6 +3257,7 @@
           "id": "g1",
           "points": "5",
           "choose_n": 3,
+          "credit": {"mode": "capped"},
           "alternatives": [
             {
               "id": "t1",
@@ -3341,6 +3342,7 @@
           "id": "g1",
           "points": "5",
           "choose_n": 3,
+          "credit": {"mode": "capped"},
           "alternatives": [
             {
               "id": "t1",
@@ -3521,6 +3523,7 @@
           "id": "q1",
           "points": "5",
           "choose_n": 3,
+          "credit": {"mode": "capped"},
           "alternatives": [
             {
               "id": "p1",

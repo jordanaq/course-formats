@@ -5,6 +5,8 @@
 **Supersedes:** 0.12.1 (release `v0.13.1`), and through it 0.12.0 (release `v0.12.0`), and through it 0.11.3 (retained verbatim as `assessment-format-spec-v0.11.3.md`, sha256 `75f39a8f0bbf872ed45cb184dd4da3f0ebb73be81c6ee01f4777abd183dbba2a`), 0.11.2, 0.11.1, 0.11.0, 0.10.0, 0.9.0, 0.8.0, 0.7.0, 0.6.0, 0.5.0, 0.4.1, 0.4.0 and 0.3.0 (all retained verbatim)<br>
 **Purpose:** One self-contained specification for assessment-generating, rendering and grading agents.
 
+**Release v0.13.3:** Appendix N.1 and its conformance fixture explicitly mark the three capped pools as `capped`. These abbreviated vectors now state the mode they already describe; bundle validity rules and payload versions are unchanged.
+
 **Change scope of 0.12.2 (release v0.13.2):** §2.1 and §8 clarify the assessment-local ID space. Documents with collisions between the newly explicit ID categories must rename the affected IDs and update their references; choice-option IDs remain question-local. Appendix G’s rubric criterion IDs and matching legacy feedback references are renamed accordingly; scores and text are unchanged.
 
 **Release v0.13.1:** §8 checks alternative-set nesting first, before any traversal that assumes alternatives are questions. The former check 5's remaining rules and subsequent checks are renumbered; document shapes, semantic validity, and payload format versions are unchanged.
@@ -7359,6 +7361,7 @@ tier, exactly as §2.6.4 defines it at the bundle level.
         "id": "g1",
         "points": "5",
         "choose_n": 3,
+        "credit": {"mode": "capped"},
         "alternatives": [
           {
             "id": "t1",
@@ -7443,6 +7446,7 @@ tier, exactly as §2.6.4 defines it at the bundle level.
         "id": "g1",
         "points": "5",
         "choose_n": 3,
+        "credit": {"mode": "capped"},
         "alternatives": [
           {
             "id": "t1",
@@ -7623,6 +7627,7 @@ tier, exactly as §2.6.4 defines it at the bundle level.
         "id": "q1",
         "points": "5",
         "choose_n": 3,
+        "credit": {"mode": "capped"},
         "alternatives": [
           {
             "id": "p1",
