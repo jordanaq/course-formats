@@ -5,8 +5,7 @@ Two arithmetics live here and they must never blend:
     equal   every alternative's points == group.points / choose_n    exactly
     capped  every alternative's points <= group.points
             and full marks must be reachable: the choose_n largest alternatives sum to
-            at least group.points — a **warning**, not an error, because a paper can be
-            internally consistent and still unable to award its own weight.
+            at least group.points; otherwise the group is invalid.
 
 The mode is read, never inferred: a group that says nothing is `equal`, and a group whose
 alternatives merely happen to be unequal is reported as a broken `equal` group rather than
@@ -18,7 +17,7 @@ from fractions import Fraction
 from typing import Iterator
 
 from .. import rationals
-from ..diagnostics import Diagnostic, error, warning
+from ..diagnostics import Diagnostic, error
 from ..document import CREDIT_MODES, Bundle, Question
 
 
@@ -118,9 +117,9 @@ def capped_ceiling(bundle: Bundle) -> Iterator[Diagnostic]:
     """Requires: nothing.
 
     Ensures: for every `capped` group whose fields are well-formed, an `error` for each
-    alternative whose `points` exceeds the group's `points`, and at most one `warning` per
+    alternative whose `points` exceeds the group's `points`, and at most one `error` per
     group when the `choose_n` largest alternatives sum to less than the group's weight —
-    the unreachable-purse smell of §8 check 15, whose message states the reachable maximum.
+    the unreachable-purse violation of §8 check 16, whose message states the reachable maximum.
     """
     for section in bundle.sections():
         for question in section.questions():
@@ -148,13 +147,13 @@ def capped_ceiling(bundle: Bundle) -> Iterator[Diagnostic]:
                 Fraction(0),
             )
             if best < weight:
-                yield warning(
+                yield error(
                     "credit",
                     question.path,
                     f"a capped pool of {len(alternatives)} alternatives, choosing "
                     f"{choose_n}, can reach at most {rationals.format(best)} of its "
                     f"{rationals.format(weight)} points; no selection of answers can earn "
-                    f"full marks on this question (§8 check 15)",
+                    f"full marks on this question (§8 check 16)",
                 )
 
 

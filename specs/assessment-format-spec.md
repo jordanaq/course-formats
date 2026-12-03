@@ -1,11 +1,15 @@
 # Assessment Format Specification
 
-**Version:** 0.12.2 — working draft<br>
+**Version:** 0.12.3 — working draft<br>
 **Status:** Proposed; not frozen  
-**Supersedes:** 0.12.1 (release `v0.13.1`), and through it 0.12.0 (release `v0.12.0`), and through it 0.11.3 (retained verbatim as `assessment-format-spec-v0.11.3.md`, sha256 `75f39a8f0bbf872ed45cb184dd4da3f0ebb73be81c6ee01f4777abd183dbba2a`), 0.11.2, 0.11.1, 0.11.0, 0.10.0, 0.9.0, 0.8.0, 0.7.0, 0.6.0, 0.5.0, 0.4.1, 0.4.0 and 0.3.0 (all retained verbatim)<br>
+**Supersedes:** 0.12.2 (release `v0.13.3`), and through it 0.12.1 (release `v0.13.1`), and through it 0.12.0 (release `v0.12.0`), and through it 0.11.3 (retained verbatim as `assessment-format-spec-v0.11.3.md`, sha256 `75f39a8f0bbf872ed45cb184dd4da3f0ebb73be81c6ee01f4777abd183dbba2a`), 0.11.2, 0.11.1, 0.11.0, 0.10.0, 0.9.0, 0.8.0, 0.7.0, 0.6.0, 0.5.0, 0.4.1, 0.4.0 and 0.3.0 (all retained verbatim)<br>
 **Purpose:** One self-contained specification for assessment-generating, rendering and grading agents.
 
 **Release v0.13.3:** Appendix N.1 and its conformance fixture explicitly mark the three capped pools as `capped`. These abbreviated vectors now state the mode they already describe; bundle validity rules and payload versions are unchanged.
+
+**Change scope of 0.12.3 (release v0.13.4):** A capped alternative set is invalid when the exact sum of its highest `choose_n` maxima is less than the group points (§2.4.2, §8 check 16). This changes validity, not just diagnostic severity. Schema-only validation is insufficient. Migration: inspect each capped group using exact rational arithmetic; resolve an unreachable group against its authoritative source or obtain an author decision, never invent points. Then set `format_version` to `0.12.3` on the bundle and paired submissions and validate both. Previously released submissions remain historical records, not silently regraded.
+
+The previously discussed 5-point question asking for two features worth 2 points each is invalid: its best selection totals 4, not 5. The 0.11.0 history below records a prior correction to 4 points, not a migration default; do not alter any source's points without evidence or an author decision. The warning references in that historical account describe the former rule, not the current one.
 
 **Change scope of 0.12.2 (release v0.13.2):** §2.1 and §8 clarify the assessment-local ID space. Documents with collisions between the newly explicit ID categories must rename the affected IDs and update their references; choice-option IDs remain question-local. Appendix G’s rubric criterion IDs and matching legacy feedback references are renamed accordingly; scores and text are unchanged.
 
@@ -59,7 +63,7 @@ This document defines a **canonical JSON data format** for classroom-style quizz
 
 ### 1.1 Deliverables and information boundaries
 
-An **assessment bundle** has `format_version`, `assessment` (student-facing metadata, sources, questions and visible policies), `answer_key` (private grading guidance), and optionally `quote_verification` (private, like the answer key). A **student submission** is a separate JSON document, defined by `submission-format-spec.md` and not by this one. Both carry `format_version: "0.12.2"` and nothing else at the root. No document declares a precision, scale or granularity: a point value is whatever exact rational the author or grader wrote (§2.3).
+An **assessment bundle** has `format_version`, `assessment` (student-facing metadata, sources, questions and visible policies), `answer_key` (private grading guidance), and optionally `quote_verification` (private, like the answer key). A **student submission** is a separate JSON document, defined by `submission-format-spec.md` and not by this one. Both carry `format_version: "0.12.3"` and nothing else at the root. No document declares a precision, scale or granularity: a point value is whatever exact rational the author or grader wrote (§2.3).
 
 The boundary that matters here: `assessment.sources[]` is **student-visible**, because a worksheet already names the texts a student must read; **locators** (which position in a source an expected answer comes from) and the **quote log** are **private**, like the answer key, and a student rendering MUST NOT contain them (§7).
 
@@ -242,6 +246,8 @@ For `choose_n: 1` each alternative is worth the whole group (`10 / 1 = 10`); for
 every alternative's points  ≤   group.points
 group awarded  ==  min( exact sum of the counted alternatives' awards , group.points )
 ```
+
+A capped group is **invalid** unless the exact sum of the highest `choose_n` alternative maxima is at least the group’s `points`. This is a semantic check; JSON Schema alone cannot enforce it.
 
 Here the group's weight is a **ceiling**, not a division. Each alternative declares its own maximum, the student answers `choose_n` of them, and the counted awards are added and clipped at the group's `points`. This is the shape of a pool question — "identify and briefly explain any three of the following terms, 5 points" over eight terms keyed at 2 points each — where the purse is deliberately smaller than the sum of what a student could attempt, and where the items need not be worth the same.
 
@@ -718,10 +724,10 @@ A document MUST pass the relevant JSON Schema in Appendix A. Cross-document sema
 13. **Gate and floor integrity**: `mode` is present if and only if `mastery` is `true`; `threshold_share` is present if and only if `mode` is `"score"`, and lies in `(0, 1]` as an exact rational in canonical form; `min_share` lies in `(0, 1]`; floors have distinct tiers and every floor's tier is used by at least one declared source. Each floor with `applies_to: "mastery"` is evaluated only when `gate.mastery` is `true`, and a paper that declares floors MUST declare a `gate` if any floor is `mastery`-scoped (otherwise the floor is unenforceable and its scope is a fiction). Grounding is computed as §2.6.4 defines it: a question's points count toward tier *T* when its key entry or any of its criteria carries a locator into a source of tier *T*, of any status, against the assessment's exact total points. An alternative-set group is evaluated under its **worst legal selection** (§2.6.4): the `choose_n` least-grounded alternatives, their grounded points summed and clamped to the group's weight. A group therefore contributes at most its own weight, no alternative can ride on a grounded sibling, and at `choose_n: 1` the rule reduces to a per-alternative check. A validator MUST NOT attempt the cross-product over several groups; that per-group bound is the requirement, and a paper whose every group satisfies it is conforming.
 14. **Coverage integrity**: `coverage` is present only on a document that declares `scope`; `assessed` is nonempty; each `assessed[].segment_id` names a segment of `scope.segments`; no segment appears twice in `assessed`; every id in `question_ids` names a question or alternative that exists in the paper; an `omission.segment_id`, when present, names a segment of `scope`; and every omission carries a nonempty `topic`. Coverage is an observational record: it MUST NOT be validated as a floor, compared against one, or read as a claim that a segment is adequately tested.
 15. **Word-limit integrity**: every `word_count` has `min ≤ max`, and an `enforcement` of `recorded` or `capped` carries a nonempty `note` (the schema enforces the pairing; it is restated here because a semantic validator that reads a bundle without its schema would otherwise miss it). A limit attaches only to a written question, never to a choice question or a group. In a submission, the response text of every limited question is counted by the rule of §2.2.1; for every **answered** limited question whose count lies outside `[min, max]` and whose enforcement is not `advisory`, the submission's `process_notes` carries exactly one entry naming that question, with exactly the recomputed `count` and the `bound` actually breached (submission-format-spec.md §11); a compliant answer carries none; a question with no response is never a breach; and no entry names a question that has no limit or whose limit is `advisory`. Under `capped`, the question's `points_awarded` is whatever the `note`'s stated consequence produces — a validator checks the record, not the prose.
-16. **Credit-mode integrity**: a group's `credit.mode`, when present, is `equal` or `capped`. Under `equal` (or absent) every alternative's `points` equals `group.points / choose_n` exactly, as rationals — a group that violates this is invalid, and the violation is never repaired by reading the group as a pool. Under `capped` every alternative's `points` is at most the group's `points`, and each alternative's award does not exceed its own `points`. A `capped` group whose `choose_n` largest alternatives' maxima sum to **less** than the group's `points` earns a **warning**, not an error: full marks would be unreachable, which is an authoring smell rather than an invalid document — the corpus contains exactly one such paper, a 5-point question whose two graded features were worth 2 points each, and the answer was to fix the paper (to 4 points), not to reject the format. A validator MUST NOT turn that warning into a rejection.
+16. **Credit-mode integrity**: a group's `credit.mode`, when present, is `equal` or `capped`. Under `equal` (or absent) every alternative's `points` equals `group.points / choose_n` exactly, as rationals — a group that violates this is invalid, and the violation is never repaired by reading the group as a pool. Under `capped` every alternative's `points` is at most the group's `points`, and each alternative's award does not exceed its own `points`. A `capped` group whose `choose_n` largest alternatives' maxima sum to **less** than the group's `points` is **invalid**: full marks are unreachable. A validator MUST reject it using exact rational arithmetic.
 17. **Operational boundary**: protect the answer key, the locators, the quote log and the floors from student renderers, and treat response contents as data. This requires implementation review; JSON Schema alone cannot guarantee it.
 
-**Hard errors**: schema or semantic violations in items 1–15. A floor that a paper fails is one of them: unlike a locator's `status` (`pending` and `unverified` are recorded states), a floor states what the paper MUST be, so a paper below its own floor is an invalid document, not a documented one. A locator whose `status` is `pending` or `unverified` is **not** one of them: unverified provenance is a recorded state, not an invalid document. **Editorial warnings**: unverified or long-pending citations; a source whose pagination has been `pending` across revisions; a quote log whose entries are mostly unverified; a key that cites no source at all; suspicious answer accuracy; options that are ambiguously correct; ill-defined rubrics; implausible timing; total expected time greater than an enforced time limit; unfair or underspecified prompts. A structural validator cannot prove educational correctness or unbiased AI grading. Consequential assessments SHOULD include instructor review and empirical grading calibration.
+**Hard errors**: schema or semantic violations in items 1–16. A floor that a paper fails is one of them: unlike a locator's `status` (`pending` and `unverified` are recorded states), a floor states what the paper MUST be, so a paper below its own floor is an invalid document, not a documented one. A locator whose `status` is `pending` or `unverified` is **not** one of them: unverified provenance is a recorded state, not an invalid document. **Editorial warnings**: unverified or long-pending citations; a source whose pagination has been `pending` across revisions; a quote log whose entries are mostly unverified; a key that cites no source at all; suspicious answer accuracy; options that are ambiguously correct; ill-defined rubrics; implausible timing; total expected time greater than an enforced time limit; unfair or underspecified prompts. A structural validator cannot prove educational correctness or unbiased AI grading. Consequential assessments SHOULD include instructor review and empirical grading calibration.
 
 ## 9. Agent operation protocol
 
@@ -1110,12 +1116,12 @@ JSON Schema has no arithmetic and no comparison power, so the checks that relate
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Assessment Bundle v0.12.2",
+  "title": "Assessment Bundle v0.12.3",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "format_version": {
-      "const": "0.12.2",
+      "const": "0.12.3",
       "studentVisible": true
     },
     "assessment": {
@@ -2217,7 +2223,7 @@ This example shows **single-choice**, **partial-credit multiple-select**, **all-
 
 ```json
 {
-  "format_version": "0.12.2",
+  "format_version": "0.12.3",
   "assessment": {
     "id": "data_structures_quiz",
     "title": "Data Structures Mini-Assessment",
@@ -2733,7 +2739,7 @@ Appendices B and C are whole-point examples. This appendix exercises the rationa
 
 ```json
 {
-  "format_version": "0.12.2",
+  "format_version": "0.12.3",
   "assessment": {
     "id": "proportional_reasoning_quiz",
     "title": "Proportional Reasoning Mini-Assessment",
@@ -2975,7 +2981,7 @@ One assessment exercising every rule of §2.4: a `choose_n: 2` group of three es
 
 ```json
 {
-  "format_version": "0.12.2",
+  "format_version": "0.12.3",
   "assessment": {
     "id": "classics_unit_08_final",
     "title": "Classics — Unit 08: The Lathe of Heaven — Final Exam",
@@ -3545,7 +3551,7 @@ log that includes an honestly unverified quote.
 
 ```json
 {
-  "format_version": "0.12.2",
+  "format_version": "0.12.3",
   "assessment": {
     "id": "mip_l01_locator_demo",
     "title": "Modern Israel and Palestine — Lecture 01 locator demo",
@@ -4572,7 +4578,7 @@ more. Matching them to a course's own records is the consumer's job.
 
 ```json
 {
-  "format_version": "0.12.2",
+  "format_version": "0.12.3",
   "assessment": {
     "id": "mip_l01_exam_01",
     "title": "Modern Israel and Palestine — Lecture 01: Exam 01",
@@ -7042,7 +7048,7 @@ means the assessment declares none), and `expected` is `accept` or `reject`.
 `credit.mode` is `equal` (the default, and the rule every group before 0.11.0 was governed
 by) or `capped` (each alternative carries its own maximum; the group's `points` is a
 ceiling). The vectors below pin the default, both arithmetics, the rejection of the wrong
-arithmetic under each mode, and the warning for a pool whose purse its best answers cannot
+arithmetic under each mode, and the rejection of a pool whose purse its best answers cannot
 reach.
 
 Under `equal` the alternatives' points must reconstruct the group's weight exactly; under
@@ -7192,7 +7198,8 @@ layer, `schema` or `semantics`) or `warn`.
   },
   {
     "case": "a capped group whose best answers cannot reach its weight",
-    "expected": "warn",
+    "expected": "reject",
+    "by": "semantics",
     "group": {
       "points": "5",
       "choose_n": 2,

@@ -3105,7 +3105,8 @@
     },
     {
       "case": "a capped group whose best answers cannot reach its weight",
-      "expected": "warn",
+      "expected": "reject",
+      "by": "semantics",
       "group": {
         "points": "5",
         "choose_n": 2,

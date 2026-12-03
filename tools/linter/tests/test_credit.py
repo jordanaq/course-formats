@@ -58,19 +58,29 @@ class CappedModeTest(unittest.TestCase):
         ids = tuple(a["id"] for a in q["alternatives"])  # type: ignore[attr-defined]
         self.assertTrue(any(d.startswith("error") for d in run(support.bundle([q], support.key_for(ids)))))
 
-    def test_unreachable_purse_is_a_warning_not_an_error(self) -> None:
+    def test_unreachable_purse_is_an_error_not_a_warning(self) -> None:
         q = support.group(points="5", choose_n=2, alternatives=("2", "2", "2"),
                           credit={"mode": "capped"})
         ids = tuple(a["id"] for a in q["alternatives"])  # type: ignore[attr-defined]
         diags = run(support.bundle([q], support.key_for(ids)))
-        self.assertTrue(any(d.startswith("warning") for d in diags), diags)
-        self.assertFalse(any(d.startswith("error") for d in diags), diags)
+        self.assertTrue(any(d.startswith("error") for d in diags), diags)
+        self.assertFalse(any(d.startswith("warning") for d in diags), diags)
 
     def test_reachable_purse_raises_nothing(self) -> None:
         q = support.group(points="6", choose_n=3, alternatives=("2", "2", "2"),
                           credit={"mode": "capped"})
         ids = tuple(a["id"] for a in q["alternatives"])  # type: ignore[attr-defined]
         self.assertEqual(run(support.bundle([q], support.key_for(ids))), [])
+
+    def test_best_selection_uses_exact_fractional_maxima(self) -> None:
+        for weight, expected_error in (("5/3", False), ("7/4", True)):
+            with self.subTest(weight=weight):
+                q = support.group(points=weight, choose_n=2,
+                                  alternatives=("1/3", "2/3", "1"),
+                                  credit={"mode": "capped"})
+                ids = tuple(a["id"] for a in q["alternatives"])  # type: ignore[attr-defined]
+                diags = run(support.bundle([q], support.key_for(ids)))
+                self.assertEqual(any(d.startswith("error") for d in diags), expected_error, diags)
 
 
 class ModeVocabularyTest(unittest.TestCase):

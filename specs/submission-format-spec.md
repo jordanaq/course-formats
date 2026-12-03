@@ -7,7 +7,7 @@ v0.3 (sha256 `5738775601080d41111903dbe6fd0e98e6536de4904fe586c21379adbbdbc1a1`)
 **Companion:** `assessment-format-spec.md` — the bundle this document refers to, and the document that defers to this one for every submission's shape
 **Consumer:** `<course>/…/Exam NN/Responses/<username>-<submitted_at>.json`
 
-**Bundle pairing:** assessment 0.12.2; submissions for that bundle carry `format_version: "0.12.2"`.
+**Bundle pairing:** assessment 0.12.3; submissions for that bundle carry `format_version: "0.12.3"`.
 
 ## Changes since 0.4
 
@@ -104,7 +104,7 @@ submission is still a separate document carrying `format_version` and nothing el
 
 ```text
 submission.json
-├── format_version: "0.12.2"                  required, first key
+├── format_version: "0.12.3"                  required, first key
 ├── assessment_id: "exam-05"                  must match the bundle's assessment.id
 ├── submission_id: "jdoe-20261119T192530Z"    required; equals the filename stem
 ├── submitter: { name, username }             required
@@ -129,7 +129,7 @@ lost.
 
 `format_version` names the **bundle's** version: this document is defined against that bundle and
 cannot be read without one. For the companion bundle in this revision, the value is
-`"0.12.2"`. The submission specification revision is tracked separately.
+`"0.12.3"`. The submission specification revision is tracked separately.
 
 ## 3. The paper it answers
 
@@ -431,7 +431,7 @@ The surrounding document, trimmed to shape:
 
 ```jsonc
 {
-  "format_version": "0.12.2",
+  "format_version": "0.12.3",
   "assessment_id": "mip-l01-exam01",
   "submission_id": "jdoe-20261119T192530Z",
   "submitter": { "name": "Jane Doe", "username": "jdoe" },
@@ -465,8 +465,8 @@ block as it reads the bundle schema from the assessment spec: from the document,
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://spec.local/assessment-submission-v0.12.2-rev0.5.json",
-  "title": "Assessment Submission v0.12.2 (spec v0.5)",
+  "$id": "https://spec.local/assessment-submission-v0.12.3-rev0.5.json",
+  "title": "Assessment Submission v0.12.3 (spec v0.5)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -481,7 +481,7 @@ block as it reads the bundle schema from the assessment spec: from the document,
   ],
   "properties": {
     "format_version": {
-      "const": "0.12.2",
+      "const": "0.12.3",
       "description": "The bundle's format version: a submission cannot be read without its bundle."
     },
     "assessment_id": {
