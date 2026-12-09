@@ -1,11 +1,13 @@
 # Assessment Format Specification
 
-**Version:** 0.12.3 — working draft<br>
+**Version:** 0.12.4 — working draft<br>
 **Status:** Proposed; not frozen  
-**Supersedes:** 0.12.2 (release `v0.13.3`), and through it 0.12.1 (release `v0.13.1`), and through it 0.12.0 (release `v0.12.0`), and through it 0.11.3 (retained verbatim as `assessment-format-spec-v0.11.3.md`, sha256 `75f39a8f0bbf872ed45cb184dd4da3f0ebb73be81c6ee01f4777abd183dbba2a`), 0.11.2, 0.11.1, 0.11.0, 0.10.0, 0.9.0, 0.8.0, 0.7.0, 0.6.0, 0.5.0, 0.4.1, 0.4.0 and 0.3.0 (all retained verbatim)<br>
+**Supersedes:** 0.12.3 (release `v0.13.4`), and through it 0.12.2 (release `v0.13.3`), and through it 0.12.1 (release `v0.13.1`), and through it 0.12.0 (release `v0.12.0`), and through it 0.11.3 (retained verbatim as `assessment-format-spec-v0.11.3.md`, sha256 `75f39a8f0bbf872ed45cb184dd4da3f0ebb73be81c6ee01f4777abd183dbba2a`), 0.11.2, 0.11.1, 0.11.0, 0.10.0, 0.9.0, 0.8.0, 0.7.0, 0.6.0, 0.5.0, 0.4.1, 0.4.0 and 0.3.0 (all retained verbatim)<br>
 **Purpose:** One self-contained specification for assessment-generating, rendering and grading agents.
 
 **Release v0.13.3:** Appendix N.1 and its conformance fixture explicitly mark the three capped pools as `capped`. These abbreviated vectors now state the mode they already describe; bundle validity rules and payload versions are unchanged.
+
+**Change scope of 0.12.4:** Tagged submission responses (§5): every present response declares its question `type`; single choice uses nullable `selected_option_id`, and alternative sets use an `alternatives` map of tagged leaf responses. Both paired payload versions advance to 0.12.4. This changes submission shape, not grading rules. See the companion submission spec §4 for migration and validation. Historical releases and their manifests are unchanged.
 
 **Change scope of 0.12.3 (release v0.13.4):** A capped alternative set is invalid when the exact sum of its highest `choose_n` maxima is less than the group points (§2.4.2, §8 check 16). This changes validity, not just diagnostic severity. Schema-only validation is insufficient. Migration: inspect each capped group using exact rational arithmetic; resolve an unreachable group against its authoritative source or obtain an author decision, never invent points. Then set `format_version` to `0.12.3` on the bundle and paired submissions and validate both. Previously released submissions remain historical records, not silently regraded.
 
@@ -63,7 +65,7 @@ This document defines a **canonical JSON data format** for classroom-style quizz
 
 ### 1.1 Deliverables and information boundaries
 
-An **assessment bundle** has `format_version`, `assessment` (student-facing metadata, sources, questions and visible policies), `answer_key` (private grading guidance), and optionally `quote_verification` (private, like the answer key). A **student submission** is a separate JSON document, defined by `submission-format-spec.md` and not by this one. Both carry `format_version: "0.12.3"` and nothing else at the root. No document declares a precision, scale or granularity: a point value is whatever exact rational the author or grader wrote (§2.3).
+An **assessment bundle** has `format_version`, `assessment` (student-facing metadata, sources, questions and visible policies), `answer_key` (private grading guidance), and optionally `quote_verification` (private, like the answer key). A **student submission** is a separate JSON document, defined by `submission-format-spec.md` and not by this one. Both carry `format_version: "0.12.4"` and nothing else at the root. No document declares a precision, scale or granularity: a point value is whatever exact rational the author or grader wrote (§2.3).
 
 The boundary that matters here: `assessment.sources[]` is **student-visible**, because a worksheet already names the texts a student must read; **locators** (which position in a source an expected answer comes from) and the **quote log** are **private**, like the answer key, and a student rendering MUST NOT contain them (§7).
 
@@ -660,15 +662,17 @@ feedback that grades each answer.
 Everything this section used to state about the *bundle* still holds and is stated by the rules
 around it:
 
-- Response shapes are unchanged: `{ "selected_option_ids": [...] }` for a choice question,
-  `{ "text": "..." }` for a written one, and for an alternative set an object keyed by
-  **alternative ids** whose values are those alternatives' own responses.
-- An omitted response, `[]`, or a whitespace-only `text` is **unanswered** and receives zero,
-  including every rubric criterion (§4.2).
+- Every present response is tagged with its question `type`: single choice uses nullable
+  `selected_option_id`, multiple select uses `selected_option_ids`, written responses use `text`,
+  and an alternative set uses an `alternatives` array of entries containing each alternative's
+  `question_id` and tagged response. See submission spec §4. Nested alternative sets are forbidden.
+- An omitted response, null single selection, empty multiple selection, whitespace-only `text`, or
+  an alternative set with no answered alternatives is **unanswered** and receives zero, including
+  every rubric criterion (§4.2).
 - Answering more than `choose_n` alternatives is legal; the counting rule of §2.4.4 decides which
   ones count at grading time.
 - An ID that names no question, a selected option that names no option of that question, a
-  response whose shape contradicts its question's type, or a group response keyed by an id that is
+  response whose shape contradicts its question's type, or a group response naming an id that is
   not an alternative of that group makes the document invalid — never a wrong answer. Such a
   submission MUST NOT be graded; return an input-validation error before grading.
 
@@ -718,7 +722,7 @@ A document MUST pass the relevant JSON Schema in Appendix A. Cross-document sema
 7. **Source and locator integrity**: source IDs are unique and distinct from question, alternative and segment IDs; each source declares at least one scheme and declares no scheme twice; every range has `from ≤ to`, a unique `label` within its source, a `scheme` the source declares, and its `offset` is recorded rather than applied. Every locator names a declared source and a scheme that source declares; it carries exactly one of `value` or `range` (shape enforced by schema, exclusivity included); a `value` on a positional scheme is a plain decimal integer; a `range` has `from ≤ to`; a locator marked `verified` on a positional scheme satisfies the rule of §2.5.2 — the scheme is declared `verified`, or a `verified` range of that scheme contains the locator's value or the whole of its `range`; a locator marked `derived` carries `derived_from` naming a range label that source actually has; and a locator cited anywhere (key entry, criterion, report result, report criterion score) is validated against the same rules.
 8. **Quote-log integrity**: every entry carries a nonempty `quote`, a `status`, and at least one locator valid per check 7. The log is NOT required to restate quotations used inline in a key entry, and its entries are NOT required to be `verified`.
 9. **Rubric integrity**: criterion IDs are unique within the rubric and every criterion carries a nonempty `description`; no criterion carries `levels` or `max_points` (it MAY carry `locators`, §2.5.3); each criterion appears exactly once in a graded question's `feedback.criteria`, with a nonempty `justification`; each award is an exact rational in `0 … question points` — or, for a criterion that declares a weight, in `0 … criterion.points` (§4.2.1); the exact rational sum of the awards equals the question's `points_awarded`; and that sum is at or below the question's `points`. **Criterion weights**: within one rubric, either every criterion declares `points` or none does; where declared, the weights sum to the question's `points` exactly as rationals; and no criterion award exceeds its own declared weight. A rubric with no weights is unweighted, never equally weighted.
-10. **Submission compatibility**: assessment ID matches; only known questions occur; response shapes match question types; single-choice answers contain no more than one ID; all option IDs exist and are unique; a group response is keyed only by alternatives of that group, with each value matching that alternative's type.
+10. **Submission compatibility**: assessment ID matches; only known questions occur; response shapes match question types; single-choice answers contain no more than one ID; all option IDs exist and are unique; a group response names only alternatives of that group, with each response matching that alternative's type.
 11. **Grading-record integrity**: see `submission-format-spec.md` §8 and §11. This document no longer defines a report; the checks that used to live here — one entry per question in paper order, every maximum equal to the bundle's `points`, graded/reviewed nullability, the counted-versus-ignored alternatives of a group, one criterion entry per criterion in rubric order, exact rational awards recomputable from the response, and totals that reconcile — are stated there against the submission's `feedback`, with the same arithmetic and the same verdicts.
 12. **Scope and tier integrity**: `course.id` is non-empty; `segments` is nonempty; segment IDs are unique within `scope` and distinct from every source ID, question ID, alternative ID and criterion ID (the id grammars are opaque, so this is the whole of what can be checked — a segment ID that matches a course's own record is a consumer concern, §2.6.1). Every source declares exactly one `tier` from the three-value vocabulary, and its `category`, when present, is `primary` or `secondary`. A document that declares sources without tiers is **not** a 0.7.0 document (§10.3.14), and therefore not an 0.8.0 document either.
 13. **Gate and floor integrity**: `mode` is present if and only if `mastery` is `true`; `threshold_share` is present if and only if `mode` is `"score"`, and lies in `(0, 1]` as an exact rational in canonical form; `min_share` lies in `(0, 1]`; floors have distinct tiers and every floor's tier is used by at least one declared source. Each floor with `applies_to: "mastery"` is evaluated only when `gate.mastery` is `true`, and a paper that declares floors MUST declare a `gate` if any floor is `mastery`-scoped (otherwise the floor is unenforceable and its scope is a fiction). Grounding is computed as §2.6.4 defines it: a question's points count toward tier *T* when its key entry or any of its criteria carries a locator into a source of tier *T*, of any status, against the assessment's exact total points. An alternative-set group is evaluated under its **worst legal selection** (§2.6.4): the `choose_n` least-grounded alternatives, their grounded points summed and clamped to the group's weight. A group therefore contributes at most its own weight, no alternative can ride on a grounded sibling, and at `choose_n: 1` the rule reduces to a per-alternative check. A validator MUST NOT attempt the cross-product over several groups; that per-group bound is the requirement, and a paper whose every group satisfies it is conforming.
@@ -1116,12 +1120,12 @@ JSON Schema has no arithmetic and no comparison power, so the checks that relate
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Assessment Bundle v0.12.3",
+  "title": "Assessment Bundle v0.12.4",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "format_version": {
-      "const": "0.12.3",
+      "const": "0.12.4",
       "studentVisible": true
     },
     "assessment": {
@@ -2223,7 +2227,7 @@ This example shows **single-choice**, **partial-credit multiple-select**, **all-
 
 ```json
 {
-  "format_version": "0.12.3",
+  "format_version": "0.12.4",
   "assessment": {
     "id": "data_structures_quiz",
     "title": "Data Structures Mini-Assessment",
@@ -2739,7 +2743,7 @@ Appendices B and C are whole-point examples. This appendix exercises the rationa
 
 ```json
 {
-  "format_version": "0.12.3",
+  "format_version": "0.12.4",
   "assessment": {
     "id": "proportional_reasoning_quiz",
     "title": "Proportional Reasoning Mini-Assessment",
@@ -2981,7 +2985,7 @@ One assessment exercising every rule of §2.4: a `choose_n: 2` group of three es
 
 ```json
 {
-  "format_version": "0.12.3",
+  "format_version": "0.12.4",
   "assessment": {
     "id": "classics_unit_08_final",
     "title": "Classics — Unit 08: The Lathe of Heaven — Final Exam",
@@ -3551,7 +3555,7 @@ log that includes an honestly unverified quote.
 
 ```json
 {
-  "format_version": "0.12.3",
+  "format_version": "0.12.4",
   "assessment": {
     "id": "mip_l01_locator_demo",
     "title": "Modern Israel and Palestine — Lecture 01 locator demo",
@@ -4578,7 +4582,7 @@ more. Matching them to a course's own records is the consumer's job.
 
 ```json
 {
-  "format_version": "0.12.3",
+  "format_version": "0.12.4",
   "assessment": {
     "id": "mip_l01_exam_01",
     "title": "Modern Israel and Palestine — Lecture 01: Exam 01",
