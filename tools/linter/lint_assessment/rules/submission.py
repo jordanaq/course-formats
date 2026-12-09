@@ -231,97 +231,75 @@ def coverage(bundle: Bundle, submission: JsonObject) -> Iterator[Diagnostic]:
 
 
 def response_shapes(bundle: Bundle, submission: JsonObject) -> Iterator[Diagnostic]:
-    """Requires: both documents are parsed.
+    """Check each tagged response against its own question and declared options (§8)."""
+    questions = {question.id: question for question in bundle.questions()}
 
-    Ensures: check 4 — a response's shape matches its question's type, a single-choice question
-    holds at most one id, and every id named is one the question or group declares. An absent
-    response is legal (unanswered) and silent here; the award rules give it zero.
-    """
-    kinds = {question_id: kind for question_id, kind in _questions(bundle)}
-    options: dict[str | None, set[str]] = {}
-    for question in bundle.questions():
-        declared: set[str] = set()
-        for item in get_array(question.raw, "options") or []:
-            option = as_object(item)
-            if option is None:
-                continue
-            option_id = get_str(option, "id")
-            if option_id is not None:
-                declared.add(option_id)
-        options[question.id] = declared
-    alternatives = {
-        question.id: {
-            alternative.id
-            for alternative in question.alternatives()
-            if alternative.id is not None
-        }
-        for question in bundle.questions()
-    }
-
-    for index, entry in enumerate(_entries(submission)):
-        question_id = get_str(entry, "question_id")
-        if question_id is None or question_id not in kinds:
-            continue
-        kind = kinds[question_id]
-        response = entry.get("response")
-        if response is None:
-            continue
+    def validate(raw: JsonObject, response: object, path: str) -> Iterator[Diagnostic]:
+        kind = get_str(raw, "type")
+        identifier = get_str(raw, "id")
         block = as_object(response)
-        path = f"$.responses[{index}].response"
         if block is None:
-            yield error("submission", path, f"{kind} answers an object, not a JSON scalar")
-            continue
-        if kind in CHOICE:
+            yield error("submission", path, "a response must be an object")
+            return
+        if get_str(block, "type") != kind:
+            yield error("submission", f"{path}.type", f"response type must match {kind!r}")
+        if kind == "single_choice":
+            value = block.get("selected_option_id")
+            if "selected_option_id" not in block or (value is not None and not isinstance(value, str)):
+                yield error("submission", f"{path}.selected_option_id", "selection must be a string or null")
+            elif isinstance(value, str):
+                declared = {get_str(as_object(item) or {}, "id") for item in get_array(raw, "options") or []}
+                if value not in declared:
+                    yield error("submission", f"{path}.selected_option_id", f"{value!r} is not an option of {identifier!r}")
+        elif kind == "multiple_select":
             selected = get_array(block, "selected_option_ids")
             if selected is None:
-                yield error(
-                    "submission",
-                    f"{path}.selected_option_ids",
-                    f"a {kind} response is {{ \"selected_option_ids\": [...] }}",
-                )
-                continue
-            if kind == "single_choice" and len(selected) > 1:
-                yield error(
-                    "submission",
-                    f"{path}.selected_option_ids",
-                    f"{len(selected)} ids selected; a single_choice question takes at most one",
-                )
-            for position, value in enumerate(selected):
-                option_id = as_str(value)
-                if option_id is None:
-                    yield error(
-                        "submission",
-                        f"{path}.selected_option_ids[{position}]",
-                        "an option id must be a string",
-                    )
-                elif option_id not in options.get(question_id, set()):
-                    yield error(
-                        "submission",
-                        f"{path}.selected_option_ids[{position}]",
-                        f"{option_id!r} is not an option of {question_id!r}",
-                    )
+                yield error("submission", f"{path}.selected_option_ids", "selections must be an array")
+            else:
+                declared = {get_str(as_object(item) or {}, "id") for item in get_array(raw, "options") or []}
+                for position, value in enumerate(selected):
+                    if not isinstance(value, str) or value not in declared:
+                        yield error("submission", f"{path}.selected_option_ids[{position}]", f"{value!r} is not an option of {identifier!r}")
         elif kind in WRITTEN:
             if get_str(block, "text") is None:
-                yield error(
-                    "submission",
-                    f"{path}.text",
-                    f"a {kind} response is {{ \"text\": \"…\" }}",
-                )
+                yield error("submission", f"{path}.text", "a written response needs text")
         elif kind == "alternative_set":
-            known = alternatives.get(question_id, set())
-            for key, value in block.items():
-                if key not in known:
-                    yield error(
-                        "submission",
-                        f"{path}.{key}",
-                        f"{key!r} is not an alternative of {question_id!r}",
-                    )
-                elif as_object(value) is None:
-                    yield error(
-                        "submission",
-                        f"{path}.{key}",
-                        "an alternative's response is an object of its own",
-                    )
+            members = get_array(block, "alternatives")
+            if members is None:
+                yield error("submission", f"{path}.alternatives", "alternatives must be an array")
+                return
+            declared_alternatives = {}
+            for item in get_array(raw, "alternatives") or []:
+                alternative = as_object(item)
+                if alternative is not None:
+                    declared_alternatives[get_str(alternative, "id")] = alternative
+            seen: set[str] = set()
+            for position, item in enumerate(members):
+                member_path = f"{path}.alternatives[{position}]"
+                member = as_object(item)
+                if member is None:
+                    yield error("submission", member_path, "an alternative must be a record")
+                    continue
+                key = get_str(member, "question_id")
+                if key is None:
+                    yield error("submission", f"{member_path}.question_id", "an alternative must name its question")
+                    continue
+                if key in seen:
+                    yield error("submission", f"{member_path}.question_id", f"{key!r} is answered more than once")
+                seen.add(key)
+                alternative = declared_alternatives.get(key)
+                if alternative is None:
+                    yield error("submission", f"{member_path}.question_id", f"{key!r} is not an alternative of {identifier!r}")
+                elif get_str(alternative, "type") == "alternative_set":
+                    yield error("submission", member_path, "nested alternative sets are not supported")
+                else:
+                    yield from validate(alternative, member.get("response"), f"{member_path}.response")
+
+    for index, entry in enumerate(_entries(submission)):
+        question = questions.get(get_str(entry, "question_id"))
+        response = entry.get("response")
+        if question is not None and response is not None:
+            yield from validate(question.raw, response, f"$.responses[{index}].response")
 
 
 def _feedback_block(
