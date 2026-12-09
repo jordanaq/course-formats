@@ -78,12 +78,12 @@ def conforming() -> dict[str, Any]:
         "responses": [
             {
                 "question_id": "q1",
-                "response": {"selected_option_ids": ["a"]},
+                "response": {"type": "single_choice", "selected_option_id": "a"},
                 "feedback": feedback("2", correct=True, correct_option_ids=["a"]),
             },
             {
                 "question_id": "q2",
-                "response": {"text": "an answer"},
+                "response": {"type": "short_answer", "text": "an answer"},
                 "feedback": feedback(
                     "5",
                     max_points="5",
@@ -99,7 +99,9 @@ def conforming() -> dict[str, Any]:
             },
             {
                 "question_id": "q3",
-                "response": {"q3_a1": {"text": "one"}, "q3_a2": {"text": "two"}},
+                "response": {"type": "alternative_set", "alternatives": [
+                    {"question_id": "q3_a1", "response": {"type": "short_answer", "text": "one"}},
+                    {"question_id": "q3_a2", "response": {"type": "short_answer", "text": "two"}}]},
                 "feedback": feedback(
                     "4",
                     points_awarded="4",
@@ -247,23 +249,63 @@ class CoverageTest(unittest.TestCase):
 class ResponseShapeTest(unittest.TestCase):
     def test_two_selections_in_a_single_choice_are_one_error(self) -> None:
         document = copy.deepcopy(conforming())
-        document["responses"][0]["response"]["selected_option_ids"] = ["a", "b"]
+        document["responses"][0]["response"]["selected_option_id"] = ["a", "b"]
         self.assertEqual(len(messages(document)), 1)
 
     def test_an_unknown_option_is_one_error(self) -> None:
         document = copy.deepcopy(conforming())
-        document["responses"][0]["response"]["selected_option_ids"] = ["z"]
+        document["responses"][0]["response"]["selected_option_id"] = "z"
         self.assertEqual(len(messages(document)), 1)
 
     def test_a_choice_answered_with_prose_is_one_error(self) -> None:
         document = copy.deepcopy(conforming())
-        document["responses"][0]["response"] = {"text": "a"}
+        document["responses"][0]["response"] = {"type": "single_choice", "text": "a"}
         self.assertEqual(len(messages(document)), 1)
 
-    def test_a_pool_keyed_by_a_foreign_id_is_one_error(self) -> None:
+    def test_a_pool_with_a_foreign_id_is_one_error(self) -> None:
         document = copy.deepcopy(conforming())
-        document["responses"][2]["response"]["q3_a9"] = {"text": "three"}
+        document["responses"][2]["response"]["alternatives"].append(
+            {"question_id": "q3_a9", "response": {"type": "short_answer", "text": "three"}})
         self.assertEqual(len(messages(document)), 1)
+
+    def test_wrong_nested_type_is_rejected_at_nested_type(self) -> None:
+        document = copy.deepcopy(conforming())
+        document["responses"][2]["response"]["alternatives"][0]["response"]["type"] = "essay"
+        self.assertTrue(any("alternatives[0].response.type" in m for m in messages(document)))
+
+    def test_nullable_single_selection_is_valid(self) -> None:
+        document = copy.deepcopy(conforming())
+        document["responses"][0]["response"]["selected_option_id"] = None
+        self.assertEqual(messages(document), [])
+
+    def test_nested_choice_checks_its_own_options(self) -> None:
+        group = pool()
+        group["alternatives"][0] = choice("q3_a1")
+        paper = Bundle(support.bundle([group], {}))
+        entry = {"question_id": "q3", "response": {"type": "alternative_set", "alternatives": [
+            {"question_id": "q3_a1", "response": {"type": "single_choice", "selected_option_id": "z"}}]}}
+        diagnostics = list(rules.response_shapes(paper, {"responses": [entry]}))
+        self.assertEqual([d.path for d in diagnostics],
+                         ["$.responses[0].response.alternatives[0].response.selected_option_id"])
+
+    def test_duplicate_alternative_id_is_rejected(self) -> None:
+        document = copy.deepcopy(conforming())
+        alternatives = document["responses"][2]["response"]["alternatives"]
+        alternatives.append(copy.deepcopy(alternatives[0]))
+        self.assertTrue(any("more than once" in m for m in messages(document)))
+
+    def test_alternative_map_is_rejected(self) -> None:
+        document = copy.deepcopy(conforming())
+        document["responses"][2]["response"]["alternatives"] = {}
+        self.assertTrue(any("alternatives must be an array" in m for m in messages(document)))
+
+    def test_multiple_select_rejects_unknown_option(self) -> None:
+        question = choice()
+        question["type"] = "multiple_select"
+        paper = Bundle(support.bundle([question], {}))
+        entry = {"question_id": "q1", "response": {"type": "multiple_select", "selected_option_ids": ["a", "z"]}}
+        diagnostics = list(rules.response_shapes(paper, {"responses": [entry]}))
+        self.assertEqual([d.path for d in diagnostics], ["$.responses[0].response.selected_option_ids[1]"])
 
 
 class FeedbackTest(unittest.TestCase):
