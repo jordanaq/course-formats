@@ -7,7 +7,13 @@ v0.3 (sha256 `5738775601080d41111903dbe6fd0e98e6536de4904fe586c21379adbbdbc1a1`)
 **Companion:** `assessment-format-spec.md` — the bundle this document refers to, and the document that defers to this one for every submission's shape
 **Consumer:** `<course>/…/Exam NN/Responses/<username>-<submitted_at>.json`
 
-**Bundle pairing:** assessment 0.12.3; submissions for that bundle carry `format_version: "0.12.3"`.
+**Bundle pairing:** assessment 0.12.4; submissions for that bundle carry `format_version: "0.12.4"`.
+
+## Changes for payload 0.12.4
+
+Responses are tagged by question type, single choice uses nullable `selected_option_id`, and
+`alternative_set` uses an `alternatives` array of identified, tagged leaf responses (§4). This is a breaking
+payload change; the submission spec revision remains 0.5. Historical releases are unchanged.
 
 ## Changes since 0.4
 
@@ -95,16 +101,15 @@ state, and the feedback.
 | feedback lives in a separate grading report (§6) | optional `feedback` per question, plus a document-level `grading` block |
 | nothing about attempts | `attempt`, `submitted_at`, one file per attempt |
 
-**What does not change:** the response *shapes* (`selected_option_ids`, `text`), the unanswered
-rules (omitted, `[]`, or whitespace-only = unanswered = zero), the alternative-set response idiom,
-the point-value grammar (canonical rational strings), and the counting rule for pools (§2.4.4). A
-submission is still a separate document carrying `format_version` and nothing else at the root.
+The point-value grammar (canonical rational strings) and the counting rule for pools (§2.4.4)
+remain unchanged. Payload 0.12.4 changes response shapes as specified in §4. A submission is a
+separate document carrying `format_version` and nothing else at the root.
 
 ## 2. Document shape
 
 ```text
 submission.json
-├── format_version: "0.12.3"                  required, first key
+├── format_version: "0.12.4"                  required, first key
 ├── assessment_id: "exam-05"                  must match the bundle's assessment.id
 ├── submission_id: "jdoe-20261119T192530Z"    required; equals the filename stem
 ├── submitter: { name, username }             required
@@ -114,7 +119,7 @@ submission.json
 ├── paper: { commit, path, sha256 }           required, all three
 ├── responses[]                               required, one entry per question, in paper order
 │   ├── question_id: "q1"
-│   ├── response?: { selected_option_ids[] } | { text: "…" }
+│   ├── response?: { type, selected_option_id | selected_option_ids | text | alternatives }
 │   └── feedback?: { … }                      optional, private until released (§6)
 ├── grading?: { complete, completed_at?, approved?, approved_at?, approved_by? }   UTC
 ├── graders?: [ { username, role, at, note? } ]                                    UTC
@@ -129,20 +134,20 @@ lost.
 
 `format_version` names the **bundle's** version: this document is defined against that bundle and
 cannot be read without one. For the companion bundle in this revision, the value is
-`"0.12.3"`. The submission specification revision is tracked separately.
+`"0.12.4"`. The submission specification revision is tracked separately.
 
 ## 3. The paper it answers
 
 The bundle is the source of truth for the questions, so a submission **refers** to it instead of
 copying it. What it keeps is the paper's structure: one entry per question, in the paper's order,
-using the paper's ids — a pool question is one entry whose response is keyed by alternative id, so
-the alternatives need no separate entries.
+using the paper's ids — a pool question is one entry whose response contains alternative records;
+each alternative record carries its own `question_id`.
 
 - **Order is the bundle's order.** Display numbers come from array position (§2.1 of the bundle
   spec), so a submission that reordered questions would silently renumber the paper.
 - **Identity is checked; wording is not.** Every `question_id` MUST exist in the bundle, every
-  bundle question MUST appear exactly once, and a pool response's keys MUST be that group's
-  alternative ids. Nothing compares prompt text, because there is none to compare.
+  bundle question MUST appear exactly once, and each pool response's alternative `question_id`
+  MUST name a distinct alternative of that group. Nothing compares prompt text, because there is none to compare.
 - **`paper` pins the version the student sat:**
 
 ```jsonc
@@ -168,21 +173,39 @@ bundle is the record, computed on demand, with nothing duplicated in the documen
 
 ## 4. Responses
 
-Unchanged from §5 in shape, unchanged in meaning:
+A present response MUST be exactly one of these closed, tagged shapes. Its `type` MUST equal
+its corresponding bundle question's type, including for each alternative.
 
 | question type | response |
 |---|---|
-| `single_choice` | `{ "selected_option_ids": ["B"] }` — at most one id |
-| `multiple_select` | `{ "selected_option_ids": ["a", "c"] }` — distinct ids |
-| `short_answer`, `essay` | `{ "text": "…" }` |
-| `alternative_set` | `{ "<alternative_id>": { …that alternative's response… }, … }` |
-| unanswered | key absent, or `{}` for a pool, or `[]`, or whitespace-only `text` |
+| `single_choice` | `{ "type": "single_choice", "selected_option_id": "B" }` (or `null`) |
+| `multiple_select` | `{ "type": "multiple_select", "selected_option_ids": ["a", "c"] }` |
+| `short_answer` | `{ "type": "short_answer", "text": "…" }` |
+| `essay` | `{ "type": "essay", "text": "…" }` |
+| `alternative_set` | `{ "type": "alternative_set", "alternatives": [{ "question_id": "alt_id", "response": { "type": "short_answer", "text": "…" } }] }` |
 
-- Every `selected_option_ids` entry MUST be an option id of **that** question.
-- Answering more than `choose_n` alternatives is legal and resolved at grading by the bundle's
-  counting rule — the first `choose_n` in the group's own alternative order.
-- A response whose shape does not match its question's type invalidates the document; it is never
-  graded as if the mismatch were a wrong answer.
+An omitted response, null single-choice selection, empty multiple-selection array, whitespace-only
+written text, or pool with no answered alternatives is unanswered and receives zero. An omitted
+alternative is unanswered; an empty `alternatives` array is permitted. Each record requires its
+alternative's `question_id` and a leaf `response`; IDs MUST be distinct and name alternatives of
+that group, and each response type MUST match its alternative's question type. All response entries,
+alternative records, and tagged response objects are closed to unknown properties. Alternatives
+cannot themselves be `alternative_set` questions (§2.4.5 of the bundle). The schema enforces the
+shape and rejects nested pools; matching types and ids against the bundle requires semantic checks.
+Every non-null selected id MUST name an option of that question; multiple-selection ids MUST be
+distinct. Answering more than `choose_n` alternatives is legal; the bundle's counting rule applies.
+A mismatched response invalidates the document and MUST NOT be graded as a wrong answer.
+
+**Migration from 0.12.3:** Preserve the original bundle and submission as historical records. For
+a derived 0.12.4 pair, use the pinned bundle to identify every question and alternative type; tag
+present responses accordingly. Convert a single-choice empty array to `null` and a one-id array to
+that id; reject larger arrays instead of discarding selections. Keep multiple-selection arrays and
+written text unchanged; convert each pool's keyed map into an `alternatives` array, moving each key
+to its record's `question_id` and tagging its nested `response`. Omit unanswered alternatives that
+had no response; do not fabricate one.
+Do not infer missing ids or answers. Set both payload versions to `0.12.4`, recompute the derived
+bundle's `paper.sha256` after its bytes are final, and validate the pair. Do not silently replace or
+regrade released submissions.
 
 ## 5. Submitter, attempt, time
 
@@ -358,8 +381,10 @@ file has to be opened to know whose it is or when it arrived.
    was corrected after this submission, which is legal and worth seeing).
 3. **Coverage** — `responses[]` has exactly one entry per bundle question, ids equal in both
    directions, order equal to the bundle's.
-4. **Response type** — every response's shape matches its question's type; single-choice holds at
-   most one id; ids exist in that question; pool keys are alternative ids of that group.
+4. **Response type** — each present response's tag and shape match its question's type, including
+   each pool alternative; selected ids exist in that question; `alternatives` record ids are distinct ids of that
+   group and nested pools are forbidden. A schema-only validator cannot check bundle relationships
+   and is non-conforming.
 5. **Submitter and attempt** — `name` and `username` nonempty, `username` on-grammar; `attempt` is
    an integer ≥ 1; `(username, attempt)` unique within the assessment; `submitted_at` parses as
    ISO 8601 UTC ending in `Z`, and its instant equals the timestamp in `submission_id`.
@@ -392,7 +417,7 @@ Think Exam 05, question 1: a choice question. Short, because the paper holds the
 ```json
 {
   "question_id": "q1",
-  "response": { "selected_option_ids": ["B"] },
+  "response": { "type": "single_choice", "selected_option_id": "B" },
   "feedback": {
     "released": true, "points_awarded": "1", "max_points": "1",
     "review_reason": null, "include_reference_answer": false,
@@ -409,7 +434,7 @@ sees the 4 of 5 and the first two criterion comments, and no mention of the thir
 ```jsonc
 {
   "question_id": "q2",
-  "response": { "text": "The Tanzimat decrees were read as European coercion …" },
+  "response": { "type": "short_answer", "text": "The Tanzimat decrees were read as European coercion …" },
   "feedback": {
     "released": true, "points_awarded": "4", "max_points": "5",
     "review_reason": null, "include_reference_answer": false,
@@ -431,7 +456,7 @@ The surrounding document, trimmed to shape:
 
 ```jsonc
 {
-  "format_version": "0.12.3",
+  "format_version": "0.12.4",
   "assessment_id": "mip-l01-exam01",
   "submission_id": "jdoe-20261119T192530Z",
   "submitter": { "name": "Jane Doe", "username": "jdoe" },
@@ -465,8 +490,8 @@ block as it reads the bundle schema from the assessment spec: from the document,
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://spec.local/assessment-submission-v0.12.3-rev0.5.json",
-  "title": "Assessment Submission v0.12.3 (spec v0.5)",
+  "$id": "https://spec.local/assessment-submission-v0.12.4-rev0.5.json",
+  "title": "Assessment Submission v0.12.4 (spec v0.5)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -481,7 +506,7 @@ block as it reads the bundle schema from the assessment spec: from the document,
   ],
   "properties": {
     "format_version": {
-      "const": "0.12.3",
+      "const": "0.12.4",
       "description": "The bundle's format version: a submission cannot be read without its bundle."
     },
     "assessment_id": {
@@ -674,20 +699,42 @@ block as it reads the bundle schema from the assessment spec: from the document,
       "pattern": "^(0|[1-9][0-9]*)(/[1-9][0-9]*)?$"
     },
     "response": {
-      "type": "object",
-      "description": "One shape per question type: selected_option_ids for choice, text for written, alternative ids for a pool.",
-      "properties": {
-        "selected_option_ids": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "uniqueItems": true
+      "description": "Tagged response matching its question type; alternatives cannot themselves be pools.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/leaf_response"
         },
-        "text": {
-          "type": "string"
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "alternatives"
+          ],
+          "properties": {
+            "type": {
+              "const": "alternative_set"
+            },
+            "alternatives": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["question_id", "response"],
+                "properties": {
+                  "question_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "response": {
+                    "$ref": "#/$defs/leaf_response"
+                  }
+                }
+              }
+            }
+          }
         }
-      }
+      ]
     },
     "feedback": {
       "type": "object",
@@ -811,6 +858,87 @@ block as it reads the bundle schema from the assessment spec: from the document,
           }
         }
       }
+    },
+    "leaf_response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "selected_option_id"
+          ],
+          "properties": {
+            "type": {
+              "const": "single_choice"
+            },
+            "selected_option_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "selected_option_ids"
+          ],
+          "properties": {
+            "type": {
+              "const": "multiple_select"
+            },
+            "selected_option_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "text"
+          ],
+          "properties": {
+            "type": {
+              "const": "short_answer"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "text"
+          ],
+          "properties": {
+            "type": {
+              "const": "essay"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        }
+      ]
     }
   }
 }
