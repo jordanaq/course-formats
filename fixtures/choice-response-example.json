@@ -1,6 +1,6 @@
 {
   "question_id": "q1",
-  "response": { "selected_option_ids": ["B"] },
+  "response": { "type": "single_choice", "selected_option_id": "B" },
   "feedback": {
     "released": true, "points_awarded": "1", "max_points": "1",
     "review_reason": null, "include_reference_answer": false,
