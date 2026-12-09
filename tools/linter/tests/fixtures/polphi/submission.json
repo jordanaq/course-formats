@@ -1,5 +1,5 @@
 {
-  "format_version": "0.12.0",
+  "format_version": "0.12.4",
   "assessment_id": "pp-l1-1-exam-02",
   "submission_id": "fixture-20261003T092530Z",
   "submitter": {
@@ -11,12 +11,13 @@
   "paper": {
     "commit": "0000000000000000000000000000000000000000",
     "path": "linter/tests/fixtures/polphi/bundle.json",
-    "sha256": "89def97ad9dc256ee7ba71715117eb9f72d3f69bd81b7dac2f410421400a471d"
+    "sha256": "97711547bc8b121d615b2deaece89d77f5e36379b12650ef1822fef7572ec229"
   },
   "responses": [
     {
       "question_id": "q1",
       "response": {
+        "type": "short_answer",
         "text": "Schofield's answer is no because the polis Plato thought about has gone: democracy meant the direct participation of all adult male citizens in the assembly and the courts, not representation, and his treatment of rhetoric as an inbred democratic disease belongs to fifth-century imperialism and its collapse, with the trial and execution of Socrates in 399 dominating his sense of politics. It is yes because at a level of generality the themes remain live — alienation from politics, education, democracy, knowledge, utopia and the idea of community, money, and religion — and contemporary theory has no convincing answers to them. The method follows from the yes: he proceeds thematically rather than developmentally, since the chronological schemes are conjectural, and explains the differences among the Republic, Statesman and Laws by difference of purpose and point of view rather than by doctrine."
       },
       "feedback": {
@@ -51,6 +52,7 @@
     {
       "question_id": "q2",
       "response": {
+        "type": "short_answer",
         "text": "Internally, the Republic holds most of Plato's striking political ideas — philosopher rulers female as well as male, the abolition of the nuclear family, lies and myths as political necessities, the psychology of regimes — and the later works carry forward its programme: the Laws recapitulates the ideal, the Timaeus-Critias opens with a reprise, and the Seventh Letter makes philosopher rulers pivotal. Externally, the reception keeps it central: Aristotle devotes four chapters of Politics II to it, Zeno wrote a Politeia against it, and Cicero, Proclus and Popper all treat it as the reference point. Schofield then argues that the core meaning of politeia is citizenship, extended to a system of laws and practices structuring the citizens' life; such treatises discussed education, marriage, women, children and property, and did not necessarily ask who should rule. Aristotle's constitution-sense misapplies a different genre, and education is central because a politeia is a way of life. The Cave announces paideia as its subject and education is the single requirement at 423e-424b, so the objection misdescribes the genre it is judging."
       },
       "feedback": {
@@ -85,6 +87,7 @@
     {
       "question_id": "q3",
       "response": {
+        "type": "short_answer",
         "text": "Schofield distinguishes the appeal to Platonic quietism, a heavily biographical autobiographical account, from Platonic reflection on Socrates' quietist activism, which is biographical in root but essentially philosophical in character; he prefers the second. Against relying on the Seventh Letter he raises two objections. First, what kind of document it is: most of the thirteen letters are later fictions, the stylistic tests are inconclusive, and on this passage the letter looks more like pastiche than the genuine article, with a gauche adaptation of three Republic passages, the un-Platonic phrase the right philosophy, and a plural classes of mankind where the Republic has a singular genos. Second, what it would imply: I was compelled to say was said by Socrates, a character, so if Plato wrote it he makes his Socrates himself — an abrupt lurch out of a carefully constructed literary persona, as Cooper and Sedley on authorial voice bring out."
       },
       "feedback": {
@@ -119,6 +122,7 @@
     {
       "question_id": "q4",
       "response": {
+        "type": "short_answer",
         "text": "In the Apology and Crito Socrates' philosophizing is deeply embedded in and engaged with Athens. He presents it as a public service and a divine mission, the gadfly sent to sting into activity a large, noble but sluggish horse, and claims the city has never had a greater good than his service, while admitting that he stays out of politika pragmata and never addressed the assembly: the city's greatest benefactor avoiding any part in its affairs. In the Crito he is the laws' beneficiary, owing them everything, and he refuses exile. Two features support the picture: he has no interest in philosophizing elsewhere, and there is no imaginative exploration of a utopian alternative. In Republic 6 that engagement disappears: the philosopher keeps quiet like someone taking shelter behind a wall, the many's madness is a den of wild animals, and the city of his birth becomes foreign soil."
       },
       "feedback": {
@@ -153,6 +157,7 @@
     {
       "question_id": "q5",
       "response": {
+        "type": "short_answer",
         "text": "Democracy for Plato's Athens meant the direct participation of all adult male citizens in the assembly and the courts, not representative systems; the critique is aimed at face-to-face assembly culture and is not an indictment of a modern legislature, while the fluidity of the concept in fourth-century Athens is what lets Plato exploit it. The paradox is that democracy is perhaps Greece's greatest legacy to political thought, yet almost all surviving Greek reflection on politics is hostile or detachedly comparative, and its major contributors are Athenians; Schofield explains this by making democracy the matrix of the theoretical debate it permitted and provoked, with politeia writing an exercise in the imagination of alternatives. The Beast shows the many becoming the source of all values and the teacher of wisdom controlled by the animal's moods. Democracy is totalitarian in that sense of value, not in the sense of coercion."
       },
       "feedback": {
@@ -187,6 +192,7 @@
     {
       "question_id": "q6",
       "response": {
+        "type": "short_answer",
         "text": "The lawgiver must secure freedom, that is political freedom, wisdom, that is political judgement, and friendship, that is consensus; the two mother-systems are monarchy and democracy, Persia and Athens, and a sound system must combine them, since neither has achieved a balance. Moderate freedom has two components: voluntary acceptance of the rule of law, without which a politeia does not count as one, and the freedom of participation belonging to citizens who are not simply the slaves of their rulers. Voluntary slavery transfers the Demaratus formula from Sparta to Solon's Athens, the law a master feared more than a despot; its decline runs from musical licence and theatocracy to contempt for rulers, parents, the laws and the gods. Schofield denies a conversion: the Republic argues rejectionist, from a utopian ideal, the Laws immanently, in myths that offer no challenge to the familiar conceptual framework, while rational freedom continues in both."
       },
       "feedback": {
@@ -221,9 +227,16 @@
     {
       "question_id": "section_ii_essays",
       "response": {
-        "essay_a": {
-          "text": "Schofield's contextualism claims that the Republic's political argument is best understood through the matrix from which it emerged, and that this explains its shape without settling its truth. He identifies three determinants: Plato's reflection on the teaching, life and death of Socrates, which explains the clean-slate radicalism; the Laconizing politeia tradition, with its agenda of education, women, children and property, which explains the institutional content; and engaged rejection of Athenian democracy, which explains the target and the tone. Each does work the rivals cannot. Against the autobiographical reading, the Seventh Letter is a document of doubtful credentials whose story is itself un-Platonic, whereas the Socratic explanation is argued from the Apology, Crito and Gorgias. Against the developmental reading, the differences among Republic, Statesman and Laws are differences of purpose and point of view, and the chronologies are conjectural. The objection at full strength is genetic: showing where an argument came from does not show whether it is sound, and if the ideal is assembled from Spartan borrowings and aristocratic nostalgia it may be a partisan politeia exercise rather than a proposal addressed to Athens — Schofield himself calls that genre a politically partisan activity favoured by aristocratic admirers of Sparta. His reply is the looter's question, whether the Republic is still good to think with, and the claim that political theory is a dialogue across the centuries; the politeia project is undertaken for the sake of the Socratic enquiry into justice, so the context supplies materials rather than conclusions. My verdict is that contextualism changes what we expect the argument to do without settling whether it succeeds, and that what would decide it is whether the premises it identifies can be detached from their Spartan and Socratic settings and still support the conclusion."
-        }
+        "type": "alternative_set",
+        "alternatives": [
+          {
+            "question_id": "essay_a",
+            "response": {
+              "type": "essay",
+              "text": "Schofield's contextualism claims that the Republic's political argument is best understood through the matrix from which it emerged, and that this explains its shape without settling its truth. He identifies three determinants: Plato's reflection on the teaching, life and death of Socrates, which explains the clean-slate radicalism; the Laconizing politeia tradition, with its agenda of education, women, children and property, which explains the institutional content; and engaged rejection of Athenian democracy, which explains the target and the tone. Each does work the rivals cannot. Against the autobiographical reading, the Seventh Letter is a document of doubtful credentials whose story is itself un-Platonic, whereas the Socratic explanation is argued from the Apology, Crito and Gorgias. Against the developmental reading, the differences among Republic, Statesman and Laws are differences of purpose and point of view, and the chronologies are conjectural. The objection at full strength is genetic: showing where an argument came from does not show whether it is sound, and if the ideal is assembled from Spartan borrowings and aristocratic nostalgia it may be a partisan politeia exercise rather than a proposal addressed to Athens — Schofield himself calls that genre a politically partisan activity favoured by aristocratic admirers of Sparta. His reply is the looter's question, whether the Republic is still good to think with, and the claim that political theory is a dialogue across the centuries; the politeia project is undertaken for the sake of the Socratic enquiry into justice, so the context supplies materials rather than conclusions. My verdict is that contextualism changes what we expect the argument to do without settling whether it succeeds, and that what would decide it is whether the premises it identifies can be detached from their Spartan and Socratic settings and still support the conclusion."
+            }
+          }
+        ]
       },
       "feedback": {
         "released": true,
