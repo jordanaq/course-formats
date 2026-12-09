@@ -61,7 +61,11 @@ def group_report(awards: tuple[str, ...], uncapped: str | None) -> dict[str, obj
 
 
 submission = {"format_version": support.VERSION, "submission_id": "s", "assessment_id": "t",
-              "responses": {}}
+              "responses": {"qg": {"type": "alternative_set", "alternatives": [
+                  {"question_id": f"qg_a{i}",
+                   "response": {"type": "short_answer", "text": "answer"}}
+                  for i in range(1, 4)
+              ]}}}
 
 
 def run(rep: dict[str, object]) -> list[str]:
@@ -132,7 +136,7 @@ class ChoiceScoringTest(unittest.TestCase):
         bundle = support.bundle([q], key)
         submission = {"format_version": support.VERSION, "assessment_id": "t",
                       "submission_id": "s",
-                      "responses": {"q1": {"selected_option_ids": list(selected)}}}
+                      "responses": {"q1": {"type": "single_choice", "selected_option_id": selected[0] if selected else None}}}
         report = {
             "format_version": support.VERSION, "assessment_id": "t", "submission_id": "s",
             "grading_status": "graded", "total_possible_points": "1",
@@ -160,6 +164,11 @@ class ChoiceScoringTest(unittest.TestCase):
     def test_wrong_selection_awarded_zero_is_clean(self) -> None:
         self.assertEqual(self.run_case(("a",), "0"), [])
 
+    def test_malformed_selection_does_not_invent_a_score(self) -> None:
+        bundle, submission, report = self.build(("b",), "1")
+        submission["responses"]["q1"]["selected_option_id"] = ["b"]
+        self.assertEqual([d for d in report_rule.check(Bundle(bundle), submission, report)], [])
+
     def test_partial_credit_uses_the_penalized_proportion(self) -> None:
         # 3 points, correct {a,b}, one distractor: one of two correct = 3 * (1/2 - 0) = 3/2
         q = {"id": "q1", "type": "multiple_select", "prompt": "p", "points": "3",
@@ -171,7 +180,7 @@ class ChoiceScoringTest(unittest.TestCase):
         bundle = support.bundle([q], key)
         submission = {"format_version": support.VERSION, "assessment_id": "t",
                       "submission_id": "s",
-                      "responses": {"q1": {"selected_option_ids": ["a"]}}}
+                      "responses": {"q1": {"type": "multiple_select", "selected_option_ids": ["a"]}}}
         report = {"format_version": support.VERSION, "assessment_id": "t",
                   "submission_id": "s", "grading_status": "graded",
                   "total_possible_points": "3", "total_awarded_points": "3/2",
