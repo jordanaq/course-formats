@@ -285,10 +285,20 @@ def _choice_score(
     }
     responses = jsonview.get_object(submission, "responses") or {}
     response = jsonview.get_object(responses, question.id or "") or {}
-    selected = jsonview.get_array(response, "selected_option_ids") or []
-    selected_ids = {text for text in (jsonview.as_str(s) for s in selected) if text is not None}
     if question.type == "single_choice":
+        if response and (response.get("type") != "single_choice" or
+                         "selected_option_id" not in response or
+                         (response["selected_option_id"] is not None and
+                          not isinstance(response["selected_option_id"], str))):
+            return None
+        selected_id = jsonview.get_str(response, "selected_option_id")
+        selected_ids = {selected_id} if selected_id is not None else set()
         return weight if selected_ids == correct_ids else Fraction(0)
+    selected = jsonview.get_array(response, "selected_option_ids")
+    if response and (response.get("type") != "multiple_select" or selected is None or
+                     any(not isinstance(value, str) for value in selected)):
+        return None
+    selected_ids = {text for text in (jsonview.as_str(s) for s in selected or []) if text is not None}
     policy = jsonview.get_str(question.raw, "scoring_policy")
     if policy == "all_or_nothing" or policy is None:
         return weight if selected_ids == correct_ids else Fraction(0)
