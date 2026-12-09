@@ -1,5 +1,5 @@
 {
-  "format_version": "0.12.0",
+  "format_version": "0.12.4",
   "assessment_id": "daily-mip-01-01",
   "submission_id": "fixture-20261003T092530Z",
   "submitter": {
@@ -11,21 +11,36 @@
   "paper": {
     "commit": "0000000000000000000000000000000000000000",
     "path": "linter/tests/fixtures/bundle.json",
-    "sha256": "c47e31fa3a8ba575a19a9c2cfc8be37235c10056cb445227b8b440e85349f186"
+    "sha256": "c24a7e638ee8123dfad995e32f8bd0a72894b2c2a0cc6fc8b1b3bc2b0472a167"
   },
   "responses": [
     {
       "question_id": "q1",
       "response": {
-        "q1_tanzimat": {
-          "text": "The Tanzimat Reforms were Ottoman policies in the 19th century intending to reorganize their society under the principles of Western liberalism. They declared equal rights for all Ottoman subjects and pushed for Muslim and dhimmi equality in education, justice, and openness of worship. These reforms were pushed for by the British and worsened Christian-Muslim relations."
-        },
-        "q1_hibbat_zion": {
-          "text": "Hibbat Zion was a Russian organization focused on Judeophobia and Jewish emancipation. This was one of the most significant Jewish advocacy organizations at this time. It's most significant figure was Pinsker who argued for a Jewish territory, rather than assimilation in Western countries."
-        },
-        "q1_jnf": {
-          "text": "The Jewish National Fund was one of the primary funding mechanisms for Jewish settlement in Palestine in the early 1900s. It was a bank that purchased and developed land in Palestine, driving Jewish settlements. They wanted to establish a dominant Jewish presence in certain regions and make land \"inalienably Jewish\" where it was never to be sold to or worked by non-Jews."
-        }
+        "type": "alternative_set",
+        "alternatives": [
+          {
+            "question_id": "q1_tanzimat",
+            "response": {
+              "type": "short_answer",
+              "text": "The Tanzimat Reforms were Ottoman policies in the 19th century intending to reorganize their society under the principles of Western liberalism. They declared equal rights for all Ottoman subjects and pushed for Muslim and dhimmi equality in education, justice, and openness of worship. These reforms were pushed for by the British and worsened Christian-Muslim relations."
+            }
+          },
+          {
+            "question_id": "q1_hibbat_zion",
+            "response": {
+              "type": "short_answer",
+              "text": "Hibbat Zion was a Russian organization focused on Judeophobia and Jewish emancipation. This was one of the most significant Jewish advocacy organizations at this time. It's most significant figure was Pinsker who argued for a Jewish territory, rather than assimilation in Western countries."
+            }
+          },
+          {
+            "question_id": "q1_jnf",
+            "response": {
+              "type": "short_answer",
+              "text": "The Jewish National Fund was one of the primary funding mechanisms for Jewish settlement in Palestine in the early 1900s. It was a bank that purchased and developed land in Palestine, driving Jewish settlements. They wanted to establish a dominant Jewish presence in certain regions and make land \"inalienably Jewish\" where it was never to be sold to or worked by non-Jews."
+            }
+          }
+        ]
       },
       "feedback": {
         "released": true,
@@ -67,6 +82,7 @@
     {
       "question_id": "q2",
       "response": {
+        "type": "short_answer",
         "text": "The Tanzimat reforms worsened Muslim-Christian relations as many Ottoman subjects saw the reforms as European powers pressuring the Sultans. While Christians accepted the reforms readily, and leveraged the reforms along with preexisting protections for personal or European interests, Jews were more cautious.\n\nBy 1914, the Jewish population had grown significantly in Palestine, the Muslims losing majority status in some cities. There was also a growing reaction to Zionism, whose presence was more strongly felt by 1914."
       },
       "feedback": {
@@ -101,6 +117,7 @@
     {
       "question_id": "q3",
       "response": {
+        "type": "short_answer",
         "text": "Herzl diagnosed the \"Jewish problem\" as the treatment of Jews and modern antisemitism. For him, this was a national question, not religious or social. Towards this, Herzl proposed a new Jewish state. This would be carried out by two organizations, focused on politics and economics, respectively, that would lead the settlement and state objectives."
       },
       "feedback": {
@@ -135,6 +152,7 @@
     {
       "question_id": "q4",
       "response": {
+        "type": "short_answer",
         "text": "For Ha'am, the Jewish problem is divided into Western and Eastern variations. The Western variation is a spiritual problem, while the Eastern is material. Ha'am criticizes political Zionism for lacking to address the spiritual problem. Ha'am argues that the new Jewish state needs to become a spiritual center for Judaism. Then, the Jews would have a home and a source for spiritual development."
       },
       "feedback": {
@@ -169,6 +187,7 @@
     {
       "question_id": "q5",
       "response": {
+        "type": "essay",
         "text": "The classic conception of Palestinian nationalism is that it grew from a reaction to British policy. This is a misconception. Not only had educated Palestinians recognized the land of Palestine as a specific region and people group, but there had also been large protests and significant reactions to Zionism well before the Balfour Declaration.\n\nFirst, while individual events and protests occurred before 1897, this year saw the first large-scale organized reactions to Zionist operations in Palestine. This is the year that the World Zionist Organization was founded. Perhaps in response, the mufti organized a commission to investigate Zionist land purchases. Similar responses followed the Jewish Colonization Association as it expanded its operations.\n\nAdditionally, contemporary periodicals documented pushback against Zionism. Papers such as _al-Karmil_ and _Filastin_, which referred to their readers as Palestinians, regularly criticized Zionist immigration, land purchases, etc. One of the most notable articles of this sort is the pseudonymous Tiberias's essay on Zionist Colonization. This is rumored to be by an Ottoman official, and it criticizes the corruption of local officials, selling land to Zionists and claiming that the locals had been oppressed. It documents the negative response to Zionism that saw Zionists as using subterfuge, lies, and wealth to take over Palestine.\n\nNext, socioeconomic grievances, rather than pure nationalist opposition, drove the reaction to Zionism. Jews were a massive minority in Palestine in the 1880s, but they had grown to a size to be a majority in certain Palestinian cities. They also brought European technologies and methods that strongly competed with traditional practices and did not have to pay many of the taxes the Arabs paid. This is evidenced by soap production, where Arabs continued to use traditional methods while European immigrants used industrial techniques. Although traditional soap remained the larger industry, per-capita output was higher under the imported strategy.\n\nSettler organizations also used underhanded methods to purchase land. This is what is discussed in Tiberias's essay. They bribed officials who were not supposed to allow land sales to buy large swathes of land, mostly empty. However, Zionists also often purchased land from absentee landlords without the fellahin knowing. Certain strands of Zionism, such as that practiced by the _Jewish National Fund_, also declared that land should be \"inalienably Jewish\" and restricted land from being sold to or worked by non-Jewish hands.\n\nThe Palestinian national movement, driven more by these socioeconomic grievances, had emerged long before British policy fanned the flame. While British policy, especially the Balfour Declaration, played a significant role in fueling these anti-Zionist movements, they were already well established."
       },
       "feedback": {
