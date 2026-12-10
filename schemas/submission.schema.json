@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://spec.local/assessment-submission-v0.12.5-rev0.5.json",
-  "title": "Assessment Submission v0.12.5 (spec v0.5)",
+  "$id": "https://spec.local/assessment-submission-v0.12.6-rev0.5.json",
+  "title": "Assessment Submission v0.12.6 (spec v0.5)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,7 @@
   ],
   "properties": {
     "format_version": {
-      "const": "0.12.5",
+      "const": "0.12.6",
       "description": "The bundle's format version: a submission cannot be read without its bundle."
     },
     "assessment_id": {
@@ -230,7 +230,10 @@
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["question_id", "response"],
+                "required": [
+                  "question_id",
+                  "response"
+                ],
                 "properties": {
                   "question_id": {
                     "type": "string",
@@ -247,155 +250,588 @@
       ]
     },
     "feedback": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "released",
-        "points_awarded",
-        "max_points",
-        "review_reason",
-        "include_reference_answer"
-      ],
-      "properties": {
-        "released": {
-          "type": "boolean"
-        },
-        "points_awarded": {
-          "oneOf": [
-            {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "released",
+            "points_awarded",
+            "max_points",
+            "review_reason",
+            "include_reference_answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "single_choice"
+            },
+            "released": {
+              "type": "boolean"
+            },
+            "points_awarded": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_points": {
               "$ref": "#/$defs/point"
             },
+            "review_reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_reference_answer": {
+              "type": "boolean"
+            },
+            "correct_option_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "selected_option_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "criteria": {
+              "type": "array",
+              "maxItems": 0
+            }
+          },
+          "allOf": [
             {
-              "type": "null"
+              "if": {
+                "properties": {
+                  "points_awarded": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "points_awarded"
+                ]
+              },
+              "then": {
+                "required": [
+                  "correct_option_ids",
+                  "correct",
+                  "selected_option_ids"
+                ]
+              }
             }
           ]
         },
-        "max_points": {
-          "$ref": "#/$defs/point"
-        },
-        "review_reason": {
-          "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "released",
+            "points_awarded",
+            "max_points",
+            "review_reason",
+            "include_reference_answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "multiple_select"
+            },
+            "released": {
+              "type": "boolean"
+            },
+            "points_awarded": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_points": {
+              "$ref": "#/$defs/point"
+            },
+            "review_reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_reference_answer": {
+              "type": "boolean"
+            },
+            "correct_option_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "selected_option_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "criteria": {
+              "type": "array",
+              "maxItems": 0
+            }
+          },
+          "allOf": [
             {
+              "if": {
+                "properties": {
+                  "points_awarded": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "points_awarded"
+                ]
+              },
+              "then": {
+                "required": [
+                  "correct_option_ids",
+                  "correct",
+                  "selected_option_ids"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "released",
+            "points_awarded",
+            "max_points",
+            "review_reason",
+            "include_reference_answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "short_answer"
+            },
+            "released": {
+              "type": "boolean"
+            },
+            "points_awarded": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_points": {
+              "$ref": "#/$defs/point"
+            },
+            "review_reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_reference_answer": {
+              "type": "boolean"
+            },
+            "overall_feedback": {
               "type": "string",
               "minLength": 1
             },
+            "criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "criterion_id",
+                  "points_awarded",
+                  "evidence",
+                  "justification"
+                ],
+                "properties": {
+                  "criterion_id": {
+                    "type": "string"
+                  },
+                  "alternative_id": {
+                    "type": "string"
+                  },
+                  "points": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "points_awarded": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "evidence": {
+                    "type": "string"
+                  },
+                  "justification": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "released": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "reference_answer": {
+              "type": "string"
+            }
+          },
+          "allOf": [
             {
-              "type": "null"
+              "if": {
+                "properties": {
+                  "points_awarded": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "points_awarded"
+                ]
+              },
+              "then": {
+                "required": [
+                  "criteria"
+                ],
+                "properties": {
+                  "criteria": {
+                    "maxItems": 0
+                  }
+                }
+              }
             }
           ]
         },
-        "include_reference_answer": {
-          "type": "boolean"
-        },
-        "overall_feedback": {
-          "type": "string",
-          "minLength": 1
-        },
-        "correct_option_ids": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "correct": {
-          "type": "boolean"
-        },
-        "selected_option_ids": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "explanation": {
-          "type": "string"
-        },
-        "reference_answer": {
-          "type": "string"
-        },
-        "uncapped_awarded_points": {
-          "$ref": "#/$defs/point"
-        },
-        "criteria": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "criterion_id",
-              "points_awarded",
-              "evidence",
-              "justification"
-            ],
-            "properties": {
-              "criterion_id": {
-                "type": "string"
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "released",
+            "points_awarded",
+            "max_points",
+            "review_reason",
+            "include_reference_answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "essay"
+            },
+            "released": {
+              "type": "boolean"
+            },
+            "points_awarded": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_points": {
+              "$ref": "#/$defs/point"
+            },
+            "review_reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_reference_answer": {
+              "type": "boolean"
+            },
+            "overall_feedback": {
+              "type": "string",
+              "minLength": 1
+            },
+            "criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "criterion_id",
+                  "points_awarded",
+                  "evidence",
+                  "justification"
+                ],
+                "properties": {
+                  "criterion_id": {
+                    "type": "string"
+                  },
+                  "alternative_id": {
+                    "type": "string"
+                  },
+                  "points": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "points_awarded": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "evidence": {
+                    "type": "string"
+                  },
+                  "justification": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "released": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "reference_answer": {
+              "type": "string"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "points_awarded": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "points_awarded"
+                ]
               },
-              "alternative_id": {
-                "type": "string"
-              },
-              "points": {
-                "$ref": "#/$defs/point"
-              },
-              "description": {
-                "type": "string"
-              },
-              "points_awarded": {
-                "$ref": "#/$defs/point"
-              },
-              "evidence": {
-                "type": "string"
-              },
-              "justification": {
-                "type": "string",
-                "minLength": 1
-              },
-              "released": {
-                "type": "boolean"
+              "then": {
+                "required": [
+                  "criteria"
+                ],
+                "properties": {
+                  "criteria": {
+                    "maxItems": 0
+                  }
+                }
               }
             }
-          }
+          ]
         },
-        "alternatives": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["question_id", "feedback"],
-            "properties": {
-              "question_id": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
-              },
-              "feedback": {"$ref": "#/$defs/leaf_feedback"}
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "released",
+            "points_awarded",
+            "max_points",
+            "review_reason",
+            "include_reference_answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "alternative_set"
+            },
+            "released": {
+              "type": "boolean"
+            },
+            "points_awarded": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_points": {
+              "$ref": "#/$defs/point"
+            },
+            "review_reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_reference_answer": {
+              "type": "boolean"
+            },
+            "criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "criterion_id",
+                  "points_awarded",
+                  "evidence",
+                  "justification"
+                ],
+                "properties": {
+                  "criterion_id": {
+                    "type": "string"
+                  },
+                  "alternative_id": {
+                    "type": "string"
+                  },
+                  "points": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "points_awarded": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "evidence": {
+                    "type": "string"
+                  },
+                  "justification": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "released": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "alternatives": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "question_id",
+                  "feedback"
+                ],
+                "properties": {
+                  "question_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "feedback": {
+                    "$ref": "#/$defs/leaf_feedback"
+                  }
+                }
+              }
+            },
+            "counted_alternative_ids": {
+              "description": "The first choose_n answered alternatives in the group's alternative order; these are graded.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "ignored_alternative_ids": {
+              "description": "Answered alternatives beyond the first choose_n, in the group's alternative order; recorded but not graded.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "uncapped_awarded_points": {
+              "$ref": "#/$defs/point"
             }
-          }
-        },
-        "counted_alternative_ids": {
-          "description": "The first choose_n answered alternatives in the group's alternative order; these are graded.",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "ignored_alternative_ids": {
-          "description": "Answered alternatives beyond the first choose_n, in the group's alternative order; recorded but not graded.",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "points_awarded": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "points_awarded"
+                ]
+              },
+              "then": {
+                "required": [
+                  "criteria"
+                ],
+                "properties": {
+                  "criteria": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          ]
         }
-      }
+      ]
     },
     "leaf_feedback": {
-      "$ref": "#/$defs/feedback",
-      "not": {
-        "anyOf": [
-          {"required": ["alternatives"]},
-          {"required": ["counted_alternative_ids"]},
-          {"required": ["ignored_alternative_ids"]},
-          {"required": ["uncapped_awarded_points"]}
-        ]
-      }
+      "oneOf": [
+        {
+          "$ref": "#/$defs/feedback/oneOf/0"
+        },
+        {
+          "$ref": "#/$defs/feedback/oneOf/1"
+        },
+        {
+          "$ref": "#/$defs/feedback/oneOf/2"
+        },
+        {
+          "$ref": "#/$defs/feedback/oneOf/3"
+        }
+      ]
     },
     "leaf_response": {
       "oneOf": [
