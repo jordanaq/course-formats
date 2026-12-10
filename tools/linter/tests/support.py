@@ -17,7 +17,7 @@ def _version() -> str:
         latest_spec, latest_submission_spec, load_schemas, read_text,
     )
 
-    design = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    design = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "specs"))
     bundle_path = latest_spec(design)
     submission_path = latest_submission_spec(design)
     bundle_text = read_text(bundle_path) if bundle_path is not None else None
