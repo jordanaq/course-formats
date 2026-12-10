@@ -10,11 +10,11 @@ def case():
     group = support.group(points='4', choose_n=2, alternatives=('2', '2'))
     bundle = Bundle(support.bundle([group], support.key_for(('qg_a1', 'qg_a2'))))
     def leaf(award):
-        return {'released': False, 'points_awarded': award, 'max_points': '2',
+        return {'type': 'short_answer', 'released': False, 'points_awarded': award, 'max_points': '2',
                 'review_reason': None, 'include_reference_answer': False,
                 'criteria': [{'criterion_id': 'c', 'points_awarded': award,
                               'evidence': '', 'justification': 'reason'}]}
-    feedback = {'released': False, 'points_awarded': '3', 'max_points': '4',
+    feedback = {'type': 'alternative_set', 'released': False, 'points_awarded': '3', 'max_points': '4',
                 'review_reason': None, 'include_reference_answer': False,
                 'counted_alternative_ids': ['qg_a1', 'qg_a2'],
                 'ignored_alternative_ids': [],
@@ -62,6 +62,7 @@ class AlternativeFeedbackSemanticTests(unittest.TestCase):
         submission['responses'][0]['response']['alternatives'][0]['response'] = {
             'type': 'single_choice', 'selected_option_id': 'b'}
         feedback['alternatives'][0]['feedback'].pop('criteria')
+        feedback['alternatives'][0]['feedback']['type'] = 'single_choice'
         self.assertTrue(list(rules.alternative_feedback(bundle, submission)))
 
     def test_wrong_leaf_max_and_criterion_sum(self):
