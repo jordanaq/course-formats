@@ -28,7 +28,7 @@ class NestedFeedbackEndToEndTests(unittest.TestCase):
         for score in feedback['criteria']:
             criterion = {k: v for k, v in score.items() if k != 'alternative_id'}
             feedback['alternatives'].append({'question_id': score['alternative_id'], 'feedback': {
-                'released': True, 'points_awarded': score['points_awarded'], 'max_points': maxima[score['alternative_id']],
+                'type': 'short_answer', 'released': True, 'points_awarded': score['points_awarded'], 'max_points': maxima[score['alternative_id']],
                 'review_reason': None, 'include_reference_answer': False, 'criteria': [criterion]}})
         schemas = load_schemas(read_text(latest_spec(DESIGN)), read_text(latest_submission_spec(DESIGN)))
         self.assertEqual([d.message for d in lint_submission(bundle, submission, schemas).diagnostics], [])
