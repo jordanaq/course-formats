@@ -1,5 +1,5 @@
 {
-  "format_version": "0.12.4",
+  "format_version": "0.12.5",
   "assessment_id": "pp-l1-1-exam-02",
   "submission_id": "fixture-20261003T092530Z",
   "submitter": {
@@ -11,7 +11,7 @@
   "paper": {
     "commit": "0000000000000000000000000000000000000000",
     "path": "linter/tests/fixtures/polphi/bundle.json",
-    "sha256": "97711547bc8b121d615b2deaece89d77f5e36379b12650ef1822fef7572ec229"
+    "sha256": "dec50da813f5b067631ce9fb1cc9d2c96acd20f11f93441bfcfc676c2531cdf0"
   },
   "responses": [
     {
