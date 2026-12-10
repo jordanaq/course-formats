@@ -240,3 +240,12 @@ is `Agents/Design/verify_v112.py`.
 `- [2 pts] (a) …` three times on each of Q1–Q6 (all 6-point questions), and the essays as
 `3 + 3 + 4 + 2 + 2 = 14` (five numbered criteria each). Nothing was divided evenly — the
 numbers are the key's own.
+
+
+## Payload 0.12.6: group feedback preserved outside submission
+
+Section 8 permits `overall_feedback` only on written questions. The following pre-existing group feedback has no permitted group-level field and is preserved verbatim here rather than discarded or attributed to an alternative. Scores and other submission fields were not changed.
+
+### section_ii_essays
+
+One essay answered (essay_a), which is the one-of-two requirement; nothing was ignored. The determinants are reconstructed accurately and the two rivals are answered. The essay states the genetic objection well and the debunking reading with the partisan-genre point, but stops there: the third limb (the cost to the reader) and the "explanatory, not reductive" formulation are missing, and the verdict is asserted with only one side weighed. Counted award: 3 + 5/2 + 5/2 + 3/2 + 1 = 21/2 of 14.
