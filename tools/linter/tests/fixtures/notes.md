@@ -215,3 +215,12 @@ is `Agents/Design/verify_v112.py`.
 `award 2/2/1 across the three chosen terms — full definition + significance earns 2`, so each
 alternative's single criterion is worth `2` and the group's 5-point ceiling is the §2.4.2 cap,
 not a partition. Every rubric here sums exactly to its question: `2+2+1 = 5`, `4+3+3 = 10`.
+
+
+## Payload 0.12.6: group feedback preserved outside submission
+
+Section 8 permits `overall_feedback` only on written questions. The following pre-existing group feedback has no permitted group-level field and is preserved verbatim here rather than discarded or attributed to an alternative. Scores and other submission fields were not changed.
+
+### q1
+
+Three alternatives counted, in paper order: Tanzimat (q1_tanzimat), Hibbat Zion (q1_hibbat_zion), Jewish National Fund (q1_jnf). Nothing was ignored: three answers were given against a choose-three pool. The counted awards are 2 + 1 + 3/2 = 9/2, below the question's 5-point ceiling, so no cap applies. Tanzimat is strong on both halves. Hibbat Zion describes the movement's mood but never says it sponsored the First Aliyah or founded the first settlements. The JNF answer gets the fund's function and the 'inalienably Jewish' rule but not the consequence the key asks for — displaced tenant farmers as a documented Arab grievance.
