@@ -1,5 +1,5 @@
 {
-  "format_version": "0.12.4",
+  "format_version": "0.12.5",
   "assessment_id": "think_exam_05_god",
   "submission_id": "fixture-20261003T092530Z",
   "submitter": {
@@ -11,7 +11,7 @@
   "paper": {
     "commit": "0000000000000000000000000000000000000000",
     "path": "linter/tests/fixtures/think/bundle.json",
-    "sha256": "35279640d098911c757606b2a567a45252ecf92165ab63f0bc2daee5f0a1f812"
+    "sha256": "a71df8c30ffcf0547e5ae8cae0a2bd945ee41ce6aa914f664df9d613ba6e83ad"
   },
   "responses": [
     {
