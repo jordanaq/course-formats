@@ -1,5 +1,5 @@
 {
-  "format_version": "0.12.5",
+  "format_version": "0.12.6",
   "assessment_id": "daily-mip-01-01",
   "submission_id": "fixture-20261003T092530Z",
   "submitter": {
@@ -11,7 +11,7 @@
   "paper": {
     "commit": "0000000000000000000000000000000000000000",
     "path": "linter/tests/fixtures/bundle.json",
-    "sha256": "3bf4e3bd07dd0751476f684d981b598d6e7b1a9f629c35b601abd46a7f673817"
+    "sha256": "42f3a85ebeb0466a0ce56c7fbbbbb8b121a9bb328ad8174f66a53b02082ebecb"
   },
   "responses": [
     {
@@ -43,13 +43,13 @@
         ]
       },
       "feedback": {
+        "type": "alternative_set",
         "released": true,
         "points_awarded": "9/2",
         "max_points": "5",
         "review_reason": null,
         "include_reference_answer": false,
-        "overall_feedback": "Three alternatives counted, in paper order: Tanzimat (q1_tanzimat), Hibbat Zion (q1_hibbat_zion), Jewish National Fund (q1_jnf). Nothing was ignored: three answers were given against a choose-three pool. The counted awards are 2 + 1 + 3/2 = 9/2, below the question's 5-point ceiling, so no cap applies. Tanzimat is strong on both halves. Hibbat Zion describes the movement's mood but never says it sponsored the First Aliyah or founded the first settlements. The JNF answer gets the fund's function and the 'inalienably Jewish' rule but not the consequence the key asks for — displaced tenant farmers as a documented Arab grievance.",
-        "criteria": [
+          "criteria": [
           {
             "criterion_id": "q1_tanzimat_c",
             "points_awarded": "2",
@@ -86,6 +86,7 @@
         "text": "The Tanzimat reforms worsened Muslim-Christian relations as many Ottoman subjects saw the reforms as European powers pressuring the Sultans. While Christians accepted the reforms readily, and leveraged the reforms along with preexisting protections for personal or European interests, Jews were more cautious.\n\nBy 1914, the Jewish population had grown significantly in Palestine, the Muslims losing majority status in some cities. There was also a growing reaction to Zionism, whose presence was more strongly felt by 1914."
       },
       "feedback": {
+        "type": "short_answer",
         "released": true,
         "points_awarded": "4",
         "max_points": "5",
@@ -121,6 +122,7 @@
         "text": "Herzl diagnosed the \"Jewish problem\" as the treatment of Jews and modern antisemitism. For him, this was a national question, not religious or social. Towards this, Herzl proposed a new Jewish state. This would be carried out by two organizations, focused on politics and economics, respectively, that would lead the settlement and state objectives."
       },
       "feedback": {
+        "type": "short_answer",
         "released": true,
         "points_awarded": "7/2",
         "max_points": "5",
@@ -156,6 +158,7 @@
         "text": "For Ha'am, the Jewish problem is divided into Western and Eastern variations. The Western variation is a spiritual problem, while the Eastern is material. Ha'am criticizes political Zionism for lacking to address the spiritual problem. Ha'am argues that the new Jewish state needs to become a spiritual center for Judaism. Then, the Jews would have a home and a source for spiritual development."
       },
       "feedback": {
+        "type": "short_answer",
         "released": true,
         "points_awarded": "5/2",
         "max_points": "5",
@@ -191,6 +194,7 @@
         "text": "The classic conception of Palestinian nationalism is that it grew from a reaction to British policy. This is a misconception. Not only had educated Palestinians recognized the land of Palestine as a specific region and people group, but there had also been large protests and significant reactions to Zionism well before the Balfour Declaration.\n\nFirst, while individual events and protests occurred before 1897, this year saw the first large-scale organized reactions to Zionist operations in Palestine. This is the year that the World Zionist Organization was founded. Perhaps in response, the mufti organized a commission to investigate Zionist land purchases. Similar responses followed the Jewish Colonization Association as it expanded its operations.\n\nAdditionally, contemporary periodicals documented pushback against Zionism. Papers such as _al-Karmil_ and _Filastin_, which referred to their readers as Palestinians, regularly criticized Zionist immigration, land purchases, etc. One of the most notable articles of this sort is the pseudonymous Tiberias's essay on Zionist Colonization. This is rumored to be by an Ottoman official, and it criticizes the corruption of local officials, selling land to Zionists and claiming that the locals had been oppressed. It documents the negative response to Zionism that saw Zionists as using subterfuge, lies, and wealth to take over Palestine.\n\nNext, socioeconomic grievances, rather than pure nationalist opposition, drove the reaction to Zionism. Jews were a massive minority in Palestine in the 1880s, but they had grown to a size to be a majority in certain Palestinian cities. They also brought European technologies and methods that strongly competed with traditional practices and did not have to pay many of the taxes the Arabs paid. This is evidenced by soap production, where Arabs continued to use traditional methods while European immigrants used industrial techniques. Although traditional soap remained the larger industry, per-capita output was higher under the imported strategy.\n\nSettler organizations also used underhanded methods to purchase land. This is what is discussed in Tiberias's essay. They bribed officials who were not supposed to allow land sales to buy large swathes of land, mostly empty. However, Zionists also often purchased land from absentee landlords without the fellahin knowing. Certain strands of Zionism, such as that practiced by the _Jewish National Fund_, also declared that land should be \"inalienably Jewish\" and restricted land from being sold to or worked by non-Jewish hands.\n\nThe Palestinian national movement, driven more by these socioeconomic grievances, had emerged long before British policy fanned the flame. While British policy, especially the Balfour Declaration, played a significant role in fueling these anti-Zionist movements, they were already well established."
       },
       "feedback": {
+        "type": "essay",
         "released": true,
         "points_awarded": "17/2",
         "max_points": "10",
