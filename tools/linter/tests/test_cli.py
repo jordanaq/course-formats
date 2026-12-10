@@ -61,7 +61,7 @@ class MainTest(unittest.TestCase):
 
     def test_the_default_spec_is_the_newest_one(self) -> None:
         # the CLI resolves the spec by version; a pinned filename goes stale on every bump
-        design = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        design = cli.DESIGN
         self.assertEqual(cli.DEFAULT_SPEC, latest_spec(design))
         self.assertTrue(cli.DEFAULT_SPEC.endswith(".md"))
 
