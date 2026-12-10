@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://spec.local/assessment-submission-v0.12.4-rev0.5.json",
-  "title": "Assessment Submission v0.12.4 (spec v0.5)",
+  "$id": "https://spec.local/assessment-submission-v0.12.5-rev0.5.json",
+  "title": "Assessment Submission v0.12.5 (spec v0.5)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,7 @@
   ],
   "properties": {
     "format_version": {
-      "const": "0.12.4",
+      "const": "0.12.5",
       "description": "The bundle's format version: a submission cannot be read without its bundle."
     },
     "assessment_id": {
@@ -248,6 +248,7 @@
     },
     "feedback": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
         "released",
         "points_awarded",
@@ -318,6 +319,7 @@
           "type": "array",
           "items": {
             "type": "object",
+            "additionalProperties": false,
             "required": [
               "criterion_id",
               "points_awarded",
@@ -326,6 +328,9 @@
             ],
             "properties": {
               "criterion_id": {
+                "type": "string"
+              },
+              "alternative_id": {
                 "type": "string"
               },
               "points": {
@@ -351,7 +356,19 @@
           }
         },
         "alternatives": {
-          "type": "object"
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["question_id", "feedback"],
+            "properties": {
+              "question_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              "feedback": {"$ref": "#/$defs/leaf_feedback"}
+            }
+          }
         },
         "counted_alternative_ids": {
           "description": "The first choose_n answered alternatives in the group's alternative order; these are graded.",
@@ -367,6 +384,17 @@
             "type": "string"
           }
         }
+      }
+    },
+    "leaf_feedback": {
+      "$ref": "#/$defs/feedback",
+      "not": {
+        "anyOf": [
+          {"required": ["alternatives"]},
+          {"required": ["counted_alternative_ids"]},
+          {"required": ["ignored_alternative_ids"]},
+          {"required": ["uncapped_awarded_points"]}
+        ]
       }
     },
     "leaf_response": {
