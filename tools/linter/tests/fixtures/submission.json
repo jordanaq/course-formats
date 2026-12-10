@@ -1,5 +1,5 @@
 {
-  "format_version": "0.12.4",
+  "format_version": "0.12.5",
   "assessment_id": "daily-mip-01-01",
   "submission_id": "fixture-20261003T092530Z",
   "submitter": {
@@ -11,7 +11,7 @@
   "paper": {
     "commit": "0000000000000000000000000000000000000000",
     "path": "linter/tests/fixtures/bundle.json",
-    "sha256": "c24a7e638ee8123dfad995e32f8bd0a72894b2c2a0cc6fc8b1b3bc2b0472a167"
+    "sha256": "3bf4e3bd07dd0751476f684d981b598d6e7b1a9f629c35b601abd46a7f673817"
   },
   "responses": [
     {
