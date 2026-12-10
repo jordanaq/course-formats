@@ -15,11 +15,12 @@ class AlternativeFeedbackSchemaTests(unittest.TestCase):
         cls.validator = Draft202012Validator(cls.schema)
 
     def feedback(self):
-        return {'released': False, 'points_awarded': None, 'max_points': '2',
-                'review_reason': 'Pending review', 'include_reference_answer': False}
+        return {'type': 'short_answer', 'released': False, 'points_awarded': None, 'max_points': '2',
+                'review_reason': 'Pending review', 'include_reference_answer': False, 'criteria': []}
 
     def document(self, alternatives):
         group = self.feedback()
+        group['type'] = 'alternative_set'
         group['alternatives'] = alternatives
         return {'format_version': self.schema['properties']['format_version']['const'],
                 'assessment_id': 'exam', 'submission_id': 'student-20261208T120000Z',
