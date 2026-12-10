@@ -79,13 +79,14 @@ def conforming() -> dict[str, Any]:
             {
                 "question_id": "q1",
                 "response": {"type": "single_choice", "selected_option_id": "a"},
-                "feedback": feedback("2", correct=True, correct_option_ids=["a"]),
+                "feedback": feedback("2", type="single_choice", correct=True, correct_option_ids=["a"], selected_option_ids=["a"]),
             },
             {
                 "question_id": "q2",
                 "response": {"type": "short_answer", "text": "an answer"},
                 "feedback": feedback(
                     "5",
+                    type="short_answer",
                     max_points="5",
                     criteria=[
                         {
@@ -104,6 +105,7 @@ def conforming() -> dict[str, Any]:
                     {"question_id": "q3_a2", "response": {"type": "short_answer", "text": "two"}}]},
                 "feedback": feedback(
                     "4",
+                    type="alternative_set",
                     points_awarded="4",
                     max_points="4",
                     counted_alternative_ids=["q3_a1", "q3_a2"],
