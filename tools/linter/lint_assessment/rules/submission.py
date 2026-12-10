@@ -21,6 +21,7 @@ import hashlib
 import re
 from typing import Iterator
 
+from .. import rationals
 from ..diagnostics import Diagnostic, error, warning
 from ..document import Bundle
 from ..jsonview import JsonObject, as_object, as_str, get_array, get_object, get_str
@@ -303,7 +304,7 @@ def response_shapes(bundle: Bundle, submission: JsonObject) -> Iterator[Diagnost
 
 
 def _feedback_block(
-    entry: JsonObject, index: int, kind: str | None
+    entry: JsonObject, index: int, kind: str | None, path_override: str | None = None
 ) -> tuple[JsonObject | None, list[Diagnostic]]:
     """Requires: `entry` is one `responses` element.
 
@@ -315,7 +316,7 @@ def _feedback_block(
     feedback = get_object(entry, "feedback")
     if feedback is None:
         return None, out
-    path = f"$.responses[{index}].feedback"
+    path = path_override or f"$.responses[{index}].feedback"
 
     for key in LOCATOR_KEYS:
         if key in feedback:
@@ -461,6 +462,120 @@ def feedback(bundle: Bundle, submission: JsonObject) -> Iterator[Diagnostic]:
         kind = kinds.get(get_str(entry, "question_id") or "")
         _, diagnostics = _feedback_block(entry, index, kind)
         yield from diagnostics
+
+
+def alternative_feedback(bundle: Bundle, submission: JsonObject) -> Iterator[Diagnostic]:
+    """Check identified group feedback, its leaf awards and the exact group total."""
+    from fractions import Fraction
+    from . import report
+    from ..document import Question
+
+    groups = {q.id: q for q in bundle.questions() if q.is_group}
+    for index, entry in enumerate(_entries(submission)):
+        group = groups.get(get_str(entry, "question_id"))
+        feedback = get_object(entry, "feedback")
+        if group is None or feedback is None:
+            continue
+        path = f"$.responses[{index}].feedback"
+        members = get_array(feedback, "alternatives")
+        declared = {a.id: a for a in group.alternatives()}
+        counted = get_array(feedback, "counted_alternative_ids") or []
+        counted_ids = [x for x in counted if isinstance(x, str)]
+        ids: list[str] = []
+        total = Fraction(0)
+        complete = True
+        response = get_object(entry, "response") or {}
+        response_members = get_array(response, "alternatives") or []
+        responses = {get_str(obj, "question_id"): get_object(obj, "response")
+                     for item in response_members if (obj := as_object(item)) is not None}
+        def answered(value: JsonObject | None) -> bool:
+            if value is None:
+                return False
+            kind = get_str(value, "type")
+            if kind == "single_choice":
+                return bool(get_str(value, "selected_option_id"))
+            if kind == "multiple_select":
+                return bool(get_array(value, "selected_option_ids"))
+            if kind in WRITTEN:
+                return bool((get_str(value, "text") or "").strip())
+            return False
+        answered_ids = [a.id for a in group.alternatives() if a.id and answered(responses.get(a.id))]
+        choose_n = group.choose_n
+        if choose_n is not None:
+            ignored = get_array(feedback, "ignored_alternative_ids") or []
+            if counted_ids != answered_ids[:choose_n] or ignored != answered_ids[choose_n:]:
+                yield error("submission", path, "counted and ignored ids must partition answered alternatives in paper order")
+        if members is None:
+            continue  # absent is allowed; the schema diagnoses invalid shapes
+        for pos, item in enumerate(members):
+            obj = as_object(item)
+            if obj is None:
+                complete = False
+                continue
+            aid = get_str(obj, "question_id")
+            leaf = get_object(obj, "feedback")
+            alt = declared.get(aid)
+            leaf_path = f"{path}.alternatives[{pos}]"
+            if aid is None or alt is None or aid in ids:
+                yield error("submission", leaf_path, "alternative feedback id must be unique and belong to the group")
+                complete = False
+                continue
+            ids.append(aid)
+            if leaf is None:
+                complete = False
+                continue
+            _, leaf_diagnostics = _feedback_block(obj, index, alt.type, f"{leaf_path}.feedback")
+            yield from leaf_diagnostics
+            if get_str(leaf, "max_points") != alt.points:
+                yield error("submission", leaf_path, "alternative max_points must match the bundle")
+            text = get_str(leaf, "points_awarded")
+            award = rationals.parse(text) if text is not None else None
+            if award is None:
+                if leaf.get("points_awarded") is None and feedback.get("points_awarded") is not None:
+                    yield error("submission", f"{path}.points_awarded", "group award must be null while a counted alternative needs review")
+                complete = False
+                continue
+            maximum = rationals.parse(alt.points) if alt.points is not None else None
+            if maximum is not None and award > maximum:
+                yield error("submission", leaf_path, "alternative award exceeds its maximum")
+            projected = {"criterion_scores": leaf.get("criteria", []),
+                         "awarded_points": text}
+            key = bundle.key_entry(aid)
+            if alt.type in WRITTEN and key is not None:
+                rubric = get_array(key, "criteria")
+                if rubric is not None:
+                    expected_ids = [get_str(as_object(c) or {}, "id") for c in rubric]
+                    scores = get_array(leaf, "criteria") or []
+                    actual_ids = [get_str(as_object(c) or {}, "criterion_id") for c in scores]
+                    if actual_ids != expected_ids:
+                        yield error("submission", f"{leaf_path}.feedback.criteria", "criterion ids must match the rubric in order")
+                    for position, score in enumerate(scores):
+                        criterion = as_object(score) or {}
+                        weight = report._weight_of(bundle, aid, get_str(criterion, "criterion_id"))
+                        value = get_str(criterion, "points_awarded")
+                        score_value = rationals.parse(value) if value is not None else None
+                        if weight is not None and score_value is not None and score_value > weight:
+                            yield error("submission", f"{leaf_path}.feedback.criteria[{position}].points_awarded", "criterion award exceeds its rubric weight")
+            alt_response = responses.get(aid)
+            legacy = {"responses": {aid: alt_response}} if alt_response is not None else {"responses": {}}
+            yield from report._result_arithmetic(bundle, legacy, Question(alt.raw, alt.path), projected, leaf_path, award)
+            total += award
+        if ids != counted_ids:
+            yield error("submission", f"{path}.alternatives", "feedback ids must match counted alternatives in order")
+            complete = False
+        group_award_text = get_str(feedback, "points_awarded")
+        group_award = rationals.parse(group_award_text) if group_award_text is not None else None
+        maximum = group.points_value()
+        if complete and group_award is not None and maximum is not None:
+            expected = min(total, maximum) if group.credit_mode == "capped" else total
+            if group_award != expected:
+                yield error("submission", f"{path}.points_awarded", "group award does not equal the counted alternative awards")
+            uncapped = get_str(feedback, "uncapped_awarded_points")
+            if group.credit_mode == "capped" and total > maximum:
+                if uncapped is None or rationals.parse(uncapped) != total:
+                    yield error("submission", f"{path}.uncapped_awarded_points", "the capped group must record its exact uncapped sum")
+            elif uncapped is not None:
+                yield error("submission", f"{path}.uncapped_awarded_points", "uncapped points are only permitted when the cap binds")
 
 
 def grading_state(submission: JsonObject) -> Iterator[Diagnostic]:
@@ -616,6 +731,7 @@ def check(
     yield from coverage(bundle, submission)
     yield from response_shapes(bundle, submission)
     yield from feedback(bundle, submission)
+    yield from alternative_feedback(bundle, submission)
     yield from grading_state(submission)
     yield from graders(submission)
 
