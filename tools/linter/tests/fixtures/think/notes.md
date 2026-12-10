@@ -305,3 +305,5 @@ credit.
 translation convention for a gate whose source records no mechanism, and changes no rule this
 document is checked against, so the verdict is unchanged. The harness that validates this triple
 is `Agents/Design/verify_v112.py`.
+
+**Payload 0.12.6 feedback migration.** For q1–q5, `correct_option_ids` comes from the paired bundle's answer key, `selected_option_ids` from the student's recorded response, and `correct` from comparing the two. The existing choice feedback prose moved unchanged from `overall_feedback` to `explanation` because §8 reserves `overall_feedback` for written questions. No awards were changed.
