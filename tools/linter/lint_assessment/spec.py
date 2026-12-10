@@ -140,7 +140,8 @@ def latest_spec(directory: str) -> str | None:
         path = os.path.join(directory, name)
         if best is None or version > best[0]:
             best = (version, path)
-    return best[1] if best is not None else None
+    current = os.path.join(directory, "assessment-format-spec.md")
+    return current if os.path.isfile(current) else (best[1] if best is not None else None)
 
 def latest_submission_spec(directory: str) -> str | None:
     """Requires: `directory` is a filesystem path.
@@ -162,4 +163,5 @@ def latest_submission_spec(directory: str) -> str | None:
         path = os.path.join(directory, name)
         if best is None or version > best[0]:
             best = (version, path)
-    return best[1] if best is not None else None
+    current = os.path.join(directory, "submission-format-spec.md")
+    return current if os.path.isfile(current) else (best[1] if best is not None else None)
