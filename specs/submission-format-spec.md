@@ -7,7 +7,11 @@ v0.3 (sha256 `5738775601080d41111903dbe6fd0e98e6536de4904fe586c21379adbbdbc1a1`)
 **Companion:** `assessment-format-spec.md` — the bundle this document refers to, and the document that defers to this one for every submission's shape
 **Consumer:** `<course>/…/Exam NN/Responses/<username>-<submitted_at>.json`
 
-**Bundle pairing:** assessment 0.12.5; submissions for that bundle carry `format_version: "0.12.5"`.
+**Bundle pairing:** assessment 0.12.6; submissions for that bundle carry `format_version: "0.12.6"`.
+
+## Changes for payload 0.12.6
+
+Feedback is a tagged, closed union: `single_choice`, `multiple_select`, `short_answer`, `essay`, or `alternative_set`, exactly matching the corresponding bundle question. Each nested alternative feedback tag must match its own bundle alternative. These relationships require semantic validation against the bundle. Migration: identify every feedback owner using the pinned bundle, add the corresponding tag, and remove no information silently; resolve fields incompatible with the correct variant against the source. Update both payload versions and recompute the submission paper digest after the bundle changes. Never invent an award.
 
 ## Changes for payload 0.12.5
 
@@ -62,8 +66,8 @@ payload change; the submission spec revision remains 0.5. Historical releases ar
   bundle is the source of truth, so 0.2 keeps the paper's *shape* — same ids, same order, same
   alternatives — and drops the duplicated prose. `paper` pins what was sat (§3).
 - **`paper`** records the git commit, path and content hash of the bundle the student answered.
-- **`overall_feedback`** on every question: prose feedback that belongs to the answer as a whole,
-  not to a rubric item.
+- **`overall_feedback`** for an answer as a whole, not a rubric item. Earlier wording said every
+  question; §8 restricts it to written questions.
 - **One file per attempt**, named by submitter and submission time, with `attempt` and
   `submitted_at` as fields.
 - **`grading`** states whether the marking is complete and, optionally, whether it was approved.
@@ -113,7 +117,7 @@ separate document carrying `format_version` and nothing else at the root.
 
 ```text
 submission.json
-├── format_version: "0.12.5"                  required, first key
+├── format_version: "0.12.6"                  required, first key
 ├── assessment_id: "exam-05"                  must match the bundle's assessment.id
 ├── submission_id: "jdoe-20261119T192530Z"    required; equals the filename stem
 ├── submitter: { name, username }             required
@@ -138,7 +142,7 @@ lost.
 
 `format_version` names the **bundle's** version: this document is defined against that bundle and
 cannot be read without one. For the companion bundle in this revision, the value is
-`"0.12.5"`. The submission specification revision is tracked separately.
+`"0.12.6"`. The submission specification revision is tracked separately.
 
 ## 3. The paper it answers
 
@@ -249,6 +253,7 @@ was, so a reader sees the student's answer and the verdict on it in the same pla
 
 ```jsonc
 "feedback": {
+  "type": "essay",                         // matches the bundle question
   "released": false,                       // required; false = never rendered to the student
   "points_awarded": "4",                   // canonical rational ≤ the question's points
   "max_points": "5",                       // restates the question's points
@@ -258,13 +263,15 @@ was, so a reader sees the student's answer and the verdict on it in the same pla
 }
 ```
 
-Per question type, the type-specific half mirrors its key entry:
+Every feedback object requires `type`, exactly the bundle question type. A semantic validator MUST compare the tag with its corresponding bundle question, including every nested alternative. Each variant is closed: fields belonging to another variant are forbidden. `overall_feedback` is permitted only for written questions. Per question type, the type-specific half mirrors its key entry:
 
 | question type | feedback fields (besides the block above) |
 |---|---|
-| `single_choice`, `multiple_select` | `correct_option_ids[]`, `correct: bool`, `selected_option_ids[]`, `explanation?` |
+| `single_choice`, `multiple_select` | graded: `correct_option_ids[]`, `correct: bool`, `selected_option_ids[]` required; `explanation?`; optional `criteria: []` |
 | `short_answer`, `essay` | `criteria[]` — one per rubric criterion, in rubric order — and `reference_answer?` |
-| `alternative_set` | `alternatives: [{ "question_id": "<alt_id>", "feedback": <leaf feedback> }]`, `counted_alternative_ids[]`, `ignored_alternative_ids[]` |
+| `alternative_set` | optional `criteria[]`, `uncapped_awarded_points`, `alternatives: [{ "question_id": "<alt_id>", "feedback": <leaf feedback> }]`, `counted_alternative_ids[]`, `ignored_alternative_ids[]` |
+
+A reviewed choice may omit the three verdict fields; it may omit `criteria` or supply `criteria: []`. A reviewed written or group block carries `criteria: []`. Graded choice blocks must carry all three verdict fields.
 
 Each alternative feedback entry is closed and requires `question_id` and `feedback`. When the optional array is present, IDs are unique and name the counted alternatives in paper order. The nested feedback obeys the same required fields and value types as ordinary feedback, but cannot contain group-only fields (`alternatives`, `counted_alternative_ids`, `ignored_alternative_ids`, `uncapped_awarded_points`). Feedback and criterion objects are closed to unknown fields.
 
@@ -406,7 +413,8 @@ file has to be opened to know whose it is or when it arrived.
    represents an instant at or before `submitted_at`.
 6. **Feedback completeness** — when `grading.complete` is `true`, feedback present for every
    question; when it is `false`, feedback may be present for any subset, including none, and
-   every present block is well formed. Per type, exactly the fields §6 lists;
+   every present block is well formed. Each feedback tag matches its bundle question or
+   alternative; per type, only the fields §6 lists;
    `overall_feedback`, when present, nonempty and on a written question.
 7. **Award arithmetic** — canonical rationals; each award within its own bound; criterion awards
    summing exactly to the question's award, and that award at or below the question maximum;
@@ -433,6 +441,7 @@ Think Exam 05, question 1: a choice question. Short, because the paper holds the
   "question_id": "q1",
   "response": { "type": "single_choice", "selected_option_id": "B" },
   "feedback": {
+    "type": "single_choice",
     "released": true, "points_awarded": "1", "max_points": "1",
     "review_reason": null, "include_reference_answer": false,
     "correct_option_ids": ["B"], "correct": true, "selected_option_ids": ["B"],
@@ -450,6 +459,7 @@ sees the 4 of 5 and the first two criterion comments, and no mention of the thir
   "question_id": "q2",
   "response": { "type": "short_answer", "text": "The Tanzimat decrees were read as European coercion …" },
   "feedback": {
+    "type": "short_answer",
     "released": true, "points_awarded": "4", "max_points": "5",
     "review_reason": null, "include_reference_answer": false,
     "overall_feedback": "Accurate on the decrees and the perception of foreign protection; the answer stops at 1880s conditions and never reaches 1904, which is what costs the last mark.",
@@ -470,7 +480,7 @@ The surrounding document, trimmed to shape:
 
 ```jsonc
 {
-  "format_version": "0.12.5",
+  "format_version": "0.12.6",
   "assessment_id": "mip-l01-exam01",
   "submission_id": "jdoe-20261119T192530Z",
   "submitter": { "name": "Jane Doe", "username": "jdoe" },
@@ -504,8 +514,8 @@ block as it reads the bundle schema from the assessment spec: from the document,
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://spec.local/assessment-submission-v0.12.5-rev0.5.json",
-  "title": "Assessment Submission v0.12.5 (spec v0.5)",
+  "$id": "https://spec.local/assessment-submission-v0.12.6-rev0.5.json",
+  "title": "Assessment Submission v0.12.6 (spec v0.5)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -520,7 +530,7 @@ block as it reads the bundle schema from the assessment spec: from the document,
   ],
   "properties": {
     "format_version": {
-      "const": "0.12.5",
+      "const": "0.12.6",
       "description": "The bundle's format version: a submission cannot be read without its bundle."
     },
     "assessment_id": {
@@ -734,7 +744,10 @@ block as it reads the bundle schema from the assessment spec: from the document,
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["question_id", "response"],
+                "required": [
+                  "question_id",
+                  "response"
+                ],
                 "properties": {
                   "question_id": {
                     "type": "string",
@@ -751,155 +764,588 @@ block as it reads the bundle schema from the assessment spec: from the document,
       ]
     },
     "feedback": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "released",
-        "points_awarded",
-        "max_points",
-        "review_reason",
-        "include_reference_answer"
-      ],
-      "properties": {
-        "released": {
-          "type": "boolean"
-        },
-        "points_awarded": {
-          "oneOf": [
-            {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "released",
+            "points_awarded",
+            "max_points",
+            "review_reason",
+            "include_reference_answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "single_choice"
+            },
+            "released": {
+              "type": "boolean"
+            },
+            "points_awarded": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_points": {
               "$ref": "#/$defs/point"
             },
+            "review_reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_reference_answer": {
+              "type": "boolean"
+            },
+            "correct_option_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "selected_option_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "criteria": {
+              "type": "array",
+              "maxItems": 0
+            }
+          },
+          "allOf": [
             {
-              "type": "null"
+              "if": {
+                "properties": {
+                  "points_awarded": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "points_awarded"
+                ]
+              },
+              "then": {
+                "required": [
+                  "correct_option_ids",
+                  "correct",
+                  "selected_option_ids"
+                ]
+              }
             }
           ]
         },
-        "max_points": {
-          "$ref": "#/$defs/point"
-        },
-        "review_reason": {
-          "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "released",
+            "points_awarded",
+            "max_points",
+            "review_reason",
+            "include_reference_answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "multiple_select"
+            },
+            "released": {
+              "type": "boolean"
+            },
+            "points_awarded": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_points": {
+              "$ref": "#/$defs/point"
+            },
+            "review_reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_reference_answer": {
+              "type": "boolean"
+            },
+            "correct_option_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "selected_option_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "explanation": {
+              "type": "string"
+            },
+            "criteria": {
+              "type": "array",
+              "maxItems": 0
+            }
+          },
+          "allOf": [
             {
+              "if": {
+                "properties": {
+                  "points_awarded": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "points_awarded"
+                ]
+              },
+              "then": {
+                "required": [
+                  "correct_option_ids",
+                  "correct",
+                  "selected_option_ids"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "released",
+            "points_awarded",
+            "max_points",
+            "review_reason",
+            "include_reference_answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "short_answer"
+            },
+            "released": {
+              "type": "boolean"
+            },
+            "points_awarded": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_points": {
+              "$ref": "#/$defs/point"
+            },
+            "review_reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_reference_answer": {
+              "type": "boolean"
+            },
+            "overall_feedback": {
               "type": "string",
               "minLength": 1
             },
+            "criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "criterion_id",
+                  "points_awarded",
+                  "evidence",
+                  "justification"
+                ],
+                "properties": {
+                  "criterion_id": {
+                    "type": "string"
+                  },
+                  "alternative_id": {
+                    "type": "string"
+                  },
+                  "points": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "points_awarded": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "evidence": {
+                    "type": "string"
+                  },
+                  "justification": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "released": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "reference_answer": {
+              "type": "string"
+            }
+          },
+          "allOf": [
             {
-              "type": "null"
+              "if": {
+                "properties": {
+                  "points_awarded": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "points_awarded"
+                ]
+              },
+              "then": {
+                "required": [
+                  "criteria"
+                ],
+                "properties": {
+                  "criteria": {
+                    "maxItems": 0
+                  }
+                }
+              }
             }
           ]
         },
-        "include_reference_answer": {
-          "type": "boolean"
-        },
-        "overall_feedback": {
-          "type": "string",
-          "minLength": 1
-        },
-        "correct_option_ids": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "correct": {
-          "type": "boolean"
-        },
-        "selected_option_ids": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "explanation": {
-          "type": "string"
-        },
-        "reference_answer": {
-          "type": "string"
-        },
-        "uncapped_awarded_points": {
-          "$ref": "#/$defs/point"
-        },
-        "criteria": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "criterion_id",
-              "points_awarded",
-              "evidence",
-              "justification"
-            ],
-            "properties": {
-              "criterion_id": {
-                "type": "string"
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "released",
+            "points_awarded",
+            "max_points",
+            "review_reason",
+            "include_reference_answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "essay"
+            },
+            "released": {
+              "type": "boolean"
+            },
+            "points_awarded": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_points": {
+              "$ref": "#/$defs/point"
+            },
+            "review_reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_reference_answer": {
+              "type": "boolean"
+            },
+            "overall_feedback": {
+              "type": "string",
+              "minLength": 1
+            },
+            "criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "criterion_id",
+                  "points_awarded",
+                  "evidence",
+                  "justification"
+                ],
+                "properties": {
+                  "criterion_id": {
+                    "type": "string"
+                  },
+                  "alternative_id": {
+                    "type": "string"
+                  },
+                  "points": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "points_awarded": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "evidence": {
+                    "type": "string"
+                  },
+                  "justification": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "released": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "reference_answer": {
+              "type": "string"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "points_awarded": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "points_awarded"
+                ]
               },
-              "alternative_id": {
-                "type": "string"
-              },
-              "points": {
-                "$ref": "#/$defs/point"
-              },
-              "description": {
-                "type": "string"
-              },
-              "points_awarded": {
-                "$ref": "#/$defs/point"
-              },
-              "evidence": {
-                "type": "string"
-              },
-              "justification": {
-                "type": "string",
-                "minLength": 1
-              },
-              "released": {
-                "type": "boolean"
+              "then": {
+                "required": [
+                  "criteria"
+                ],
+                "properties": {
+                  "criteria": {
+                    "maxItems": 0
+                  }
+                }
               }
             }
-          }
+          ]
         },
-        "alternatives": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["question_id", "feedback"],
-            "properties": {
-              "question_id": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
-              },
-              "feedback": {"$ref": "#/$defs/leaf_feedback"}
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "released",
+            "points_awarded",
+            "max_points",
+            "review_reason",
+            "include_reference_answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "alternative_set"
+            },
+            "released": {
+              "type": "boolean"
+            },
+            "points_awarded": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_points": {
+              "$ref": "#/$defs/point"
+            },
+            "review_reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_reference_answer": {
+              "type": "boolean"
+            },
+            "criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "criterion_id",
+                  "points_awarded",
+                  "evidence",
+                  "justification"
+                ],
+                "properties": {
+                  "criterion_id": {
+                    "type": "string"
+                  },
+                  "alternative_id": {
+                    "type": "string"
+                  },
+                  "points": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "points_awarded": {
+                    "$ref": "#/$defs/point"
+                  },
+                  "evidence": {
+                    "type": "string"
+                  },
+                  "justification": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "released": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "alternatives": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "question_id",
+                  "feedback"
+                ],
+                "properties": {
+                  "question_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "feedback": {
+                    "$ref": "#/$defs/leaf_feedback"
+                  }
+                }
+              }
+            },
+            "counted_alternative_ids": {
+              "description": "The first choose_n answered alternatives in the group's alternative order; these are graded.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "ignored_alternative_ids": {
+              "description": "Answered alternatives beyond the first choose_n, in the group's alternative order; recorded but not graded.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "uncapped_awarded_points": {
+              "$ref": "#/$defs/point"
             }
-          }
-        },
-        "counted_alternative_ids": {
-          "description": "The first choose_n answered alternatives in the group's alternative order; these are graded.",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "ignored_alternative_ids": {
-          "description": "Answered alternatives beyond the first choose_n, in the group's alternative order; recorded but not graded.",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "points_awarded": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "points_awarded"
+                ]
+              },
+              "then": {
+                "required": [
+                  "criteria"
+                ],
+                "properties": {
+                  "criteria": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          ]
         }
-      }
+      ]
     },
     "leaf_feedback": {
-      "$ref": "#/$defs/feedback",
-      "not": {
-        "anyOf": [
-          {"required": ["alternatives"]},
-          {"required": ["counted_alternative_ids"]},
-          {"required": ["ignored_alternative_ids"]},
-          {"required": ["uncapped_awarded_points"]}
-        ]
-      }
+      "oneOf": [
+        {
+          "$ref": "#/$defs/feedback/oneOf/0"
+        },
+        {
+          "$ref": "#/$defs/feedback/oneOf/1"
+        },
+        {
+          "$ref": "#/$defs/feedback/oneOf/2"
+        },
+        {
+          "$ref": "#/$defs/feedback/oneOf/3"
+        }
+      ]
     },
     "leaf_response": {
       "oneOf": [
