@@ -317,6 +317,8 @@ def _feedback_block(
     if feedback is None:
         return None, out
     path = path_override or f"$.responses[{index}].feedback"
+    if kind is not None and get_str(feedback, "type") != kind:
+        out.append(error("submission", f"{path}.type", f"feedback type must match {kind!r}"))
 
     for key in LOCATOR_KEYS:
         if key in feedback:
@@ -360,6 +362,8 @@ def _feedback_block(
 
     overall = feedback.get("overall_feedback")
     if overall is not None:
+        if kind is not None and kind not in WRITTEN:
+            out.append(error("submission", f"{path}.overall_feedback", "overall_feedback is permitted only for written questions"))
         if not isinstance(overall, str) or not overall.strip():
             out.append(
                 error(
@@ -455,7 +459,6 @@ def feedback(bundle: Bundle, submission: JsonObject) -> Iterator[Diagnostic]:
             f"feedback is all or nothing per document; these questions carry none: "
             f"{', '.join(str(item) for item in missing)}",
         )
-        return
 
     kinds = {question_id: kind for question_id, kind in _questions(bundle)}
     for index, entry in enumerate(entries):
