@@ -7,7 +7,11 @@ v0.3 (sha256 `5738775601080d41111903dbe6fd0e98e6536de4904fe586c21379adbbdbc1a1`)
 **Companion:** `assessment-format-spec.md` — the bundle this document refers to, and the document that defers to this one for every submission's shape
 **Consumer:** `<course>/…/Exam NN/Responses/<username>-<submitted_at>.json`
 
-**Bundle pairing:** assessment 0.12.4; submissions for that bundle carry `format_version: "0.12.4"`.
+**Bundle pairing:** assessment 0.12.5; submissions for that bundle carry `format_version: "0.12.5"`.
+
+## Changes for payload 0.12.5
+
+Alternative-set feedback is an array of closed `{question_id, feedback}` records, not an id-keyed object. Feedback and criteria reject unknown properties; group fields cannot occur in leaf feedback. This changes validity and advances both paired payload versions. For migration, preserve each existing feedback value unchanged while moving its key to `question_id`; resolve malformed, missing or inconsistent data from the source, never invent an award. Update the bundle and submission versions and recompute the paper digest. Historical records remain unchanged.
 
 ## Changes for payload 0.12.4
 
@@ -109,7 +113,7 @@ separate document carrying `format_version` and nothing else at the root.
 
 ```text
 submission.json
-├── format_version: "0.12.4"                  required, first key
+├── format_version: "0.12.5"                  required, first key
 ├── assessment_id: "exam-05"                  must match the bundle's assessment.id
 ├── submission_id: "jdoe-20261119T192530Z"    required; equals the filename stem
 ├── submitter: { name, username }             required
@@ -134,7 +138,7 @@ lost.
 
 `format_version` names the **bundle's** version: this document is defined against that bundle and
 cannot be read without one. For the companion bundle in this revision, the value is
-`"0.12.4"`. The submission specification revision is tracked separately.
+`"0.12.5"`. The submission specification revision is tracked separately.
 
 ## 3. The paper it answers
 
@@ -260,7 +264,17 @@ Per question type, the type-specific half mirrors its key entry:
 |---|---|
 | `single_choice`, `multiple_select` | `correct_option_ids[]`, `correct: bool`, `selected_option_ids[]`, `explanation?` |
 | `short_answer`, `essay` | `criteria[]` — one per rubric criterion, in rubric order — and `reference_answer?` |
-| `alternative_set` | `alternatives: { "<alt_id>": <that alternative's feedback> }`, `counted_alternative_ids[]`, `ignored_alternative_ids[]` |
+| `alternative_set` | `alternatives: [{ "question_id": "<alt_id>", "feedback": <leaf feedback> }]`, `counted_alternative_ids[]`, `ignored_alternative_ids[]` |
+
+Each alternative feedback entry is closed and requires `question_id` and `feedback`. When the optional array is present, IDs are unique and name the counted alternatives in paper order. The nested feedback obeys the same required fields and value types as ordinary feedback, but cannot contain group-only fields (`alternatives`, `counted_alternative_ids`, `ignored_alternative_ids`, `uncapped_awarded_points`). Feedback and criterion objects are closed to unknown fields.
+
+Example of the group-specific shape (awards are intentionally omitted from this schematic):
+
+```jsonc
+"alternatives": [
+  { "question_id": "alt_a", "feedback": { /* complete leaf feedback */ } }
+]
+```
 
 A rubric feedback criterion mirrors its key criterion, and adds one field of its own — `released`:
 
@@ -456,7 +470,7 @@ The surrounding document, trimmed to shape:
 
 ```jsonc
 {
-  "format_version": "0.12.4",
+  "format_version": "0.12.5",
   "assessment_id": "mip-l01-exam01",
   "submission_id": "jdoe-20261119T192530Z",
   "submitter": { "name": "Jane Doe", "username": "jdoe" },
@@ -490,8 +504,8 @@ block as it reads the bundle schema from the assessment spec: from the document,
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://spec.local/assessment-submission-v0.12.4-rev0.5.json",
-  "title": "Assessment Submission v0.12.4 (spec v0.5)",
+  "$id": "https://spec.local/assessment-submission-v0.12.5-rev0.5.json",
+  "title": "Assessment Submission v0.12.5 (spec v0.5)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -506,7 +520,7 @@ block as it reads the bundle schema from the assessment spec: from the document,
   ],
   "properties": {
     "format_version": {
-      "const": "0.12.4",
+      "const": "0.12.5",
       "description": "The bundle's format version: a submission cannot be read without its bundle."
     },
     "assessment_id": {
@@ -738,6 +752,7 @@ block as it reads the bundle schema from the assessment spec: from the document,
     },
     "feedback": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
         "released",
         "points_awarded",
@@ -808,6 +823,7 @@ block as it reads the bundle schema from the assessment spec: from the document,
           "type": "array",
           "items": {
             "type": "object",
+            "additionalProperties": false,
             "required": [
               "criterion_id",
               "points_awarded",
@@ -816,6 +832,9 @@ block as it reads the bundle schema from the assessment spec: from the document,
             ],
             "properties": {
               "criterion_id": {
+                "type": "string"
+              },
+              "alternative_id": {
                 "type": "string"
               },
               "points": {
@@ -841,7 +860,19 @@ block as it reads the bundle schema from the assessment spec: from the document,
           }
         },
         "alternatives": {
-          "type": "object"
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["question_id", "feedback"],
+            "properties": {
+              "question_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              "feedback": {"$ref": "#/$defs/leaf_feedback"}
+            }
+          }
         },
         "counted_alternative_ids": {
           "description": "The first choose_n answered alternatives in the group's alternative order; these are graded.",
@@ -857,6 +888,17 @@ block as it reads the bundle schema from the assessment spec: from the document,
             "type": "string"
           }
         }
+      }
+    },
+    "leaf_feedback": {
+      "$ref": "#/$defs/feedback",
+      "not": {
+        "anyOf": [
+          {"required": ["alternatives"]},
+          {"required": ["counted_alternative_ids"]},
+          {"required": ["ignored_alternative_ids"]},
+          {"required": ["uncapped_awarded_points"]}
+        ]
       }
     },
     "leaf_response": {
@@ -962,7 +1004,7 @@ keep their meaning; the field names changed, and the mapping is stated once:
 - **Award shape.** A graded `points_awarded` is a nonnegative point value at or below the question
   maximum and `review_reason` is `null`. A reviewed question is the mirror: `points_awarded` is
   `null`, `criteria` is empty, `review_reason` is nonempty.
-- **Alternative sets.** One feedback block per group, never one per alternative; `max_points` is
+- **Alternative sets.** One outer feedback block per group; when alternative feedback is supplied, it contains one identified nested feedback block per counted alternative. The outer `max_points` is
   the group's `points`. `counted_alternative_ids` is the first `choose_n` answered alternatives
   in the group's alternative order — the ones actually graded — and `ignored_alternative_ids` is
   every other answered alternative, in the same order. The two arrays are disjoint and together
