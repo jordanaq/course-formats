@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Assessment Bundle v0.12.4",
+  "title": "Assessment Bundle v0.12.5",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "format_version": {
-      "const": "0.12.4",
+      "const": "0.12.5",
       "studentVisible": true
     },
     "assessment": {
