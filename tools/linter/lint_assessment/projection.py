@@ -72,7 +72,7 @@ def result(entry: JsonObject) -> JsonObject:
         "criterion_scores": feedback.get("criteria", []),
         "review_reason": feedback.get("review_reason"),
     }
-    for name in ("counted_alternative_ids", "ignored_alternative_ids", "uncapped_awarded_points"):
+    for name in ("counted_alternative_ids", "ignored_alternative_ids", "uncapped_awarded_points", "alternatives"):
         if name in feedback:
             projected[name] = feedback[name]
     return projected
