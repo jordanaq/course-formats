@@ -1,11 +1,13 @@
 # Assessment Format Specification
 
-**Version:** 0.12.5 — working draft<br>
+**Version:** 0.12.6 — working draft<br>
 **Status:** Proposed; not frozen  
-**Supersedes:** 0.12.4 (working draft), and through it 0.12.3 (release `v0.13.4`), and through it 0.12.2 (release `v0.13.3`), and through it 0.12.1 (release `v0.13.1`), and through it 0.12.0 (release `v0.12.0`), and through it 0.11.3 (retained verbatim as `assessment-format-spec-v0.11.3.md`, sha256 `75f39a8f0bbf872ed45cb184dd4da3f0ebb73be81c6ee01f4777abd183dbba2a`), 0.11.2, 0.11.1, 0.11.0, 0.10.0, 0.9.0, 0.8.0, 0.7.0, 0.6.0, 0.5.0, 0.4.1, 0.4.0 and 0.3.0 (all retained verbatim)<br>
+**Supersedes:** 0.12.5 (manifest `v0.13.6`), and through it 0.12.4 (working draft), and through it 0.12.3 (release `v0.13.4`), and through it 0.12.2 (release `v0.13.3`), and through it 0.12.1 (release `v0.13.1`), and through it 0.12.0 (release `v0.12.0`), and through it 0.11.3 (retained verbatim as `assessment-format-spec-v0.11.3.md`, sha256 `75f39a8f0bbf872ed45cb184dd4da3f0ebb73be81c6ee01f4777abd183dbba2a`), 0.11.2, 0.11.1, 0.11.0, 0.10.0, 0.9.0, 0.8.0, 0.7.0, 0.6.0, 0.5.0, 0.4.1, 0.4.0 and 0.3.0 (all retained verbatim)<br>
 **Purpose:** One self-contained specification for assessment-generating, rendering and grading agents.
 
 **Release v0.13.3:** Appendix N.1 and its conformance fixture explicitly mark the three capped pools as `capped`. These abbreviated vectors now state the mode they already describe; bundle validity rules and payload versions are unchanged.
+
+**Change scope of 0.12.6:** Submission feedback is tagged and closed by question kind; feedback tags must agree with the paired bundle (§6 and §8 of the submission spec). The paired payload version advances; no score is inferred.
 
 **Change scope of 0.12.5:** Alternative feedback uses closed identified records with validated leaf feedback, rather than an unchecked id-keyed object. Both paired payload versions advance; migrate using submission spec §6. No awards are inferred.
 
@@ -67,7 +69,7 @@ This document defines a **canonical JSON data format** for classroom-style quizz
 
 ### 1.1 Deliverables and information boundaries
 
-An **assessment bundle** has `format_version`, `assessment` (student-facing metadata, sources, questions and visible policies), `answer_key` (private grading guidance), and optionally `quote_verification` (private, like the answer key). A **student submission** is a separate JSON document, defined by `submission-format-spec.md` and not by this one. Both carry `format_version: "0.12.5"` and nothing else at the root. No document declares a precision, scale or granularity: a point value is whatever exact rational the author or grader wrote (§2.3).
+An **assessment bundle** has `format_version`, `assessment` (student-facing metadata, sources, questions and visible policies), `answer_key` (private grading guidance), and optionally `quote_verification` (private, like the answer key). A **student submission** is a separate JSON document, defined by `submission-format-spec.md` and not by this one. Both carry `format_version: "0.12.6"` and nothing else at the root. No document declares a precision, scale or granularity: a point value is whatever exact rational the author or grader wrote (§2.3).
 
 The boundary that matters here: `assessment.sources[]` is **student-visible**, because a worksheet already names the texts a student must read; **locators** (which position in a source an expected answer comes from) and the **quote log** are **private**, like the answer key, and a student rendering MUST NOT contain them (§7).
 
@@ -1122,12 +1124,12 @@ JSON Schema has no arithmetic and no comparison power, so the checks that relate
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Assessment Bundle v0.12.5",
+  "title": "Assessment Bundle v0.12.6",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "format_version": {
-      "const": "0.12.5",
+      "const": "0.12.6",
       "studentVisible": true
     },
     "assessment": {
@@ -2229,7 +2231,7 @@ This example shows **single-choice**, **partial-credit multiple-select**, **all-
 
 ```json
 {
-  "format_version": "0.12.5",
+  "format_version": "0.12.6",
   "assessment": {
     "id": "data_structures_quiz",
     "title": "Data Structures Mini-Assessment",
@@ -2745,7 +2747,7 @@ Appendices B and C are whole-point examples. This appendix exercises the rationa
 
 ```json
 {
-  "format_version": "0.12.5",
+  "format_version": "0.12.6",
   "assessment": {
     "id": "proportional_reasoning_quiz",
     "title": "Proportional Reasoning Mini-Assessment",
@@ -2987,7 +2989,7 @@ One assessment exercising every rule of §2.4: a `choose_n: 2` group of three es
 
 ```json
 {
-  "format_version": "0.12.5",
+  "format_version": "0.12.6",
   "assessment": {
     "id": "classics_unit_08_final",
     "title": "Classics — Unit 08: The Lathe of Heaven — Final Exam",
@@ -3557,7 +3559,7 @@ log that includes an honestly unverified quote.
 
 ```json
 {
-  "format_version": "0.12.5",
+  "format_version": "0.12.6",
   "assessment": {
     "id": "mip_l01_locator_demo",
     "title": "Modern Israel and Palestine — Lecture 01 locator demo",
@@ -4584,7 +4586,7 @@ more. Matching them to a course's own records is the consumer's job.
 
 ```json
 {
-  "format_version": "0.12.5",
+  "format_version": "0.12.6",
   "assessment": {
     "id": "mip_l01_exam_01",
     "title": "Modern Israel and Palestine — Lecture 01: Exam 01",
