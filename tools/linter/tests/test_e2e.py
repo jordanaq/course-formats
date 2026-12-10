@@ -31,7 +31,7 @@ FIXTURES = os.environ.get(
     "LINT_FIXTURES",
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures"),
 )
-DESIGN = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DESIGN = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "specs"))
 
 #: Files every fixture set must provide.
 REQUIRED = ("bundle.json", "submission.json")
