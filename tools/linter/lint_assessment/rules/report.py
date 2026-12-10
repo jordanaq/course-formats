@@ -336,6 +336,10 @@ def _result_arithmetic(
             )
         return
 
+    if question.is_group and "alternatives" in result and not jsonview.get_array(result, "criterion_scores"):
+        # The submission rule validates leaf feedback and the group's exact sum.
+        # If outer scores are supplied, they must independently satisfy the arithmetic.
+        return
     awards, parsed = _awards(result)
     if not parsed:
         yield error(
