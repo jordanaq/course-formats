@@ -32,7 +32,7 @@ USAGE = (
 )
 
 #: The vault's design directory: where both spec families live, beside this package.
-DESIGN = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DESIGN = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "specs"))
 
 #: The newest spec in that directory, resolved by version. Pinning a filename here would put
 #: a version bump on the critical path of every lint run, so the version is discovered.
