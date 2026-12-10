@@ -1,0 +1,35 @@
+{
+  "release": "v0.13.6",
+  "formats": {
+    "assessment": "0.12.5",
+    "submission": "0.5",
+    "course": "0.1.11"
+  },
+  "canonical": "schemas",
+  "artifacts": {
+    "schemas": {
+      "assessment": "schemas/assessment-bundle.schema.json",
+      "submission": "schemas/submission.schema.json"
+    },
+    "specs": {
+      "assessment": "specs/assessment-format-spec.md",
+      "submission": "specs/submission-format-spec.md",
+      "course": "specs/course-structure-spec.md"
+    },
+    "fixtures": {
+      "conformance_vectors": "fixtures/conformance-vectors.json",
+      "legacy_worked_examples": "fixtures/legacy-worked-examples.json",
+      "choice_response_example": "fixtures/choice-response-example.json"
+    }
+  },
+  "sha256": {
+    "schemas/assessment-bundle.schema.json": "afe80b462c8763db914110e742a2015b8e17f23abb03df136b9c52f83c8ee123",
+    "schemas/submission.schema.json": "98af824a023572125e76cd6bd986e21feae7686115d0cc18fb33181900551de0",
+    "specs/assessment-format-spec.md": "d07694cdbac30168325382dd3af986a9597ddb78b21d1f5999a63c1fbea4886a",
+    "specs/submission-format-spec.md": "56d43931c98c9f5fff1020cc2aed8eff2408ab0c59223edff564396537470c59",
+    "specs/course-structure-spec.md": "c398375607915a058ce2541930ca639f3c729cc83bcf3f1b8eb6a39b050dcdad",
+    "fixtures/conformance-vectors.json": "92c67f9dac1570351b76e3861c8a02315aef9bc29520b8ab437e4d361d49ee44",
+    "fixtures/legacy-worked-examples.json": "92e35e7e8f81abc0eb19b39af15102b957e86e82582b3a19b6688cd1e1ef8c8d",
+    "fixtures/choice-response-example.json": "1eaf97c7868466efc623f0329724b0ea2c2d0522c5e4b6cb2c77301df60f0c69"
+  }
+}
